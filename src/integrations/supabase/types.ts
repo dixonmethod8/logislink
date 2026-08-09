@@ -14,16 +14,661 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      companies: {
+        Row: {
+          business_license_url: string | null
+          city: string | null
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          phone: string | null
+          status: Database["public"]["Enums"]["verification_status"]
+          tin: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_license_url?: string | null
+          city?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          phone?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          tin?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_license_url?: string | null
+          city?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          phone?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          tin?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      driver_profiles: {
+        Row: {
+          active_vehicle_id: string | null
+          company_id: string | null
+          created_at: string
+          current_lat: number | null
+          current_lng: number | null
+          is_online: boolean
+          last_ping: string | null
+          license_number: string | null
+          license_url: string | null
+          rating: number
+          status: Database["public"]["Enums"]["verification_status"]
+          total_jobs: number
+          updated_at: string
+          user_id: string
+          wallet_balance_tzs: number
+        }
+        Insert: {
+          active_vehicle_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
+          is_online?: boolean
+          last_ping?: string | null
+          license_number?: string | null
+          license_url?: string | null
+          rating?: number
+          status?: Database["public"]["Enums"]["verification_status"]
+          total_jobs?: number
+          updated_at?: string
+          user_id: string
+          wallet_balance_tzs?: number
+        }
+        Update: {
+          active_vehicle_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
+          is_online?: boolean
+          last_ping?: string | null
+          license_number?: string | null
+          license_url?: string | null
+          rating?: number
+          status?: Database["public"]["Enums"]["verification_status"]
+          total_jobs?: number
+          updated_at?: string
+          user_id?: string
+          wallet_balance_tzs?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_profiles_active_vehicle_id_fkey"
+            columns: ["active_vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_profiles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_tzs: number
+          checkout_url: string | null
+          created_at: string
+          customer_id: string
+          id: string
+          metadata: Json
+          method: string
+          provider: string | null
+          provider_ref: string | null
+          shipment_id: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount_tzs: number
+          checkout_url?: string | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          metadata?: Json
+          method: string
+          provider?: string | null
+          provider_ref?: string | null
+          shipment_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_tzs?: number
+          checkout_url?: string | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          metadata?: Json
+          method?: string
+          provider?: string | null
+          provider_ref?: string | null
+          shipment_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          city: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          national_id_number: string | null
+          national_id_url: string | null
+          phone: string | null
+          updated_at: string
+          verification: Database["public"]["Enums"]["verification_status"]
+        }
+        Insert: {
+          avatar_url?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          national_id_number?: string | null
+          national_id_url?: string | null
+          phone?: string | null
+          updated_at?: string
+          verification?: Database["public"]["Enums"]["verification_status"]
+        }
+        Update: {
+          avatar_url?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          national_id_number?: string | null
+          national_id_url?: string | null
+          phone?: string | null
+          updated_at?: string
+          verification?: Database["public"]["Enums"]["verification_status"]
+        }
+        Relationships: []
+      }
+      quotes: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          driver_id: string
+          eta_minutes: number | null
+          id: string
+          message: string | null
+          price_tzs: number
+          shipment_id: string
+          status: Database["public"]["Enums"]["quote_status"]
+          updated_at: string
+          vehicle_id: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          driver_id: string
+          eta_minutes?: number | null
+          id?: string
+          message?: string | null
+          price_tzs: number
+          shipment_id: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          driver_id?: string
+          eta_minutes?: number | null
+          id?: string
+          message?: string | null
+          price_tzs?: number
+          shipment_id?: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          comment: string | null
+          communication: number | null
+          created_at: string
+          driver_id: string
+          id: string
+          punctuality: number | null
+          rating: number
+          reviewer_id: string
+          safety: number | null
+          shipment_id: string
+        }
+        Insert: {
+          comment?: string | null
+          communication?: number | null
+          created_at?: string
+          driver_id: string
+          id?: string
+          punctuality?: number | null
+          rating: number
+          reviewer_id: string
+          safety?: number | null
+          shipment_id: string
+        }
+        Update: {
+          comment?: string | null
+          communication?: number | null
+          created_at?: string
+          driver_id?: string
+          id?: string
+          punctuality?: number | null
+          rating?: number
+          reviewer_id?: string
+          safety?: number | null
+          shipment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shipments: {
+        Row: {
+          accepted_quote_id: string | null
+          budget_tzs: number | null
+          cargo_description: string
+          created_at: string
+          customer_id: string
+          dimensions: string | null
+          distance_km: number | null
+          driver_id: string | null
+          dropoff_address: string
+          dropoff_lat: number
+          dropoff_lng: number
+          duration_minutes: number | null
+          id: string
+          photos: string[]
+          pickup_address: string
+          pickup_lat: number
+          pickup_lng: number
+          preferred_vehicle:
+            | Database["public"]["Enums"]["vehicle_category"]
+            | null
+          price_tzs: number | null
+          reference: string
+          scheduled_for: string | null
+          special_instructions: string | null
+          status: Database["public"]["Enums"]["shipment_status"]
+          updated_at: string
+          urgency: Database["public"]["Enums"]["urgency_level"]
+          vehicle_id: string | null
+          weight_kg: number | null
+        }
+        Insert: {
+          accepted_quote_id?: string | null
+          budget_tzs?: number | null
+          cargo_description: string
+          created_at?: string
+          customer_id: string
+          dimensions?: string | null
+          distance_km?: number | null
+          driver_id?: string | null
+          dropoff_address: string
+          dropoff_lat: number
+          dropoff_lng: number
+          duration_minutes?: number | null
+          id?: string
+          photos?: string[]
+          pickup_address: string
+          pickup_lat: number
+          pickup_lng: number
+          preferred_vehicle?:
+            | Database["public"]["Enums"]["vehicle_category"]
+            | null
+          price_tzs?: number | null
+          reference?: string
+          scheduled_for?: string | null
+          special_instructions?: string | null
+          status?: Database["public"]["Enums"]["shipment_status"]
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["urgency_level"]
+          vehicle_id?: string | null
+          weight_kg?: number | null
+        }
+        Update: {
+          accepted_quote_id?: string | null
+          budget_tzs?: number | null
+          cargo_description?: string
+          created_at?: string
+          customer_id?: string
+          dimensions?: string | null
+          distance_km?: number | null
+          driver_id?: string | null
+          dropoff_address?: string
+          dropoff_lat?: number
+          dropoff_lng?: number
+          duration_minutes?: number | null
+          id?: string
+          photos?: string[]
+          pickup_address?: string
+          pickup_lat?: number
+          pickup_lng?: number
+          preferred_vehicle?:
+            | Database["public"]["Enums"]["vehicle_category"]
+            | null
+          price_tzs?: number | null
+          reference?: string
+          scheduled_for?: string | null
+          special_instructions?: string | null
+          status?: Database["public"]["Enums"]["shipment_status"]
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["urgency_level"]
+          vehicle_id?: string | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipments_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracking_events: {
+        Row: {
+          created_at: string
+          driver_id: string | null
+          id: string
+          lat: number | null
+          lng: number | null
+          note: string | null
+          shipment_id: string
+          status: Database["public"]["Enums"]["shipment_status"] | null
+        }
+        Insert: {
+          created_at?: string
+          driver_id?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          note?: string | null
+          shipment_id: string
+          status?: Database["public"]["Enums"]["shipment_status"] | null
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          note?: string | null
+          shipment_id?: string
+          status?: Database["public"]["Enums"]["shipment_status"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracking_events_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vehicles: {
+        Row: {
+          capacity_kg: number | null
+          category: Database["public"]["Enums"]["vehicle_category"]
+          company_id: string | null
+          created_at: string
+          id: string
+          insurance_url: string | null
+          make: string | null
+          model: string | null
+          owner_id: string
+          plate_number: string
+          registration_url: string | null
+          status: Database["public"]["Enums"]["verification_status"]
+          updated_at: string
+          year: number | null
+        }
+        Insert: {
+          capacity_kg?: number | null
+          category: Database["public"]["Enums"]["vehicle_category"]
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          insurance_url?: string | null
+          make?: string | null
+          model?: string | null
+          owner_id: string
+          plate_number: string
+          registration_url?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          updated_at?: string
+          year?: number | null
+        }
+        Update: {
+          capacity_kg?: number | null
+          category?: Database["public"]["Enums"]["vehicle_category"]
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          insurance_url?: string | null
+          make?: string | null
+          model?: string | null
+          owner_id?: string
+          plate_number?: string
+          registration_url?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          updated_at?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallet_transactions: {
+        Row: {
+          amount_tzs: number
+          balance_after: number | null
+          created_at: string
+          description: string | null
+          id: string
+          shipment_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount_tzs: number
+          balance_after?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          shipment_id?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount_tzs?: number
+          balance_after?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          shipment_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "customer" | "driver" | "company" | "admin"
+      payment_status: "pending" | "processing" | "paid" | "failed" | "refunded"
+      quote_status: "pending" | "accepted" | "rejected" | "withdrawn"
+      shipment_status:
+        | "draft"
+        | "requested"
+        | "quoted"
+        | "assigned"
+        | "picked_up"
+        | "in_transit"
+        | "delivered"
+        | "cancelled"
+      urgency_level: "standard" | "express" | "scheduled"
+      vehicle_category:
+        | "motorcycle"
+        | "bajaji"
+        | "mini_van"
+        | "pickup"
+        | "small_truck"
+        | "medium_truck"
+        | "heavy_truck"
+        | "trailer"
+        | "tipper_truck"
+        | "fuel_tanker"
+        | "refrigerated_truck"
+        | "container_truck"
+        | "low_bed_trailer"
+        | "crane_truck"
+        | "car_carrier"
+        | "livestock_truck"
+      verification_status: "unverified" | "pending" | "verified" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +795,40 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["customer", "driver", "company", "admin"],
+      payment_status: ["pending", "processing", "paid", "failed", "refunded"],
+      quote_status: ["pending", "accepted", "rejected", "withdrawn"],
+      shipment_status: [
+        "draft",
+        "requested",
+        "quoted",
+        "assigned",
+        "picked_up",
+        "in_transit",
+        "delivered",
+        "cancelled",
+      ],
+      urgency_level: ["standard", "express", "scheduled"],
+      vehicle_category: [
+        "motorcycle",
+        "bajaji",
+        "mini_van",
+        "pickup",
+        "small_truck",
+        "medium_truck",
+        "heavy_truck",
+        "trailer",
+        "tipper_truck",
+        "fuel_tanker",
+        "refrigerated_truck",
+        "container_truck",
+        "low_bed_trailer",
+        "crane_truck",
+        "car_carrier",
+        "livestock_truck",
+      ],
+      verification_status: ["unverified", "pending", "verified", "rejected"],
+    },
   },
 } as const
