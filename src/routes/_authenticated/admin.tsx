@@ -78,14 +78,17 @@ function AdminConsole() {
       id: string;
       status: "verified" | "rejected";
     }) => {
-      const column = table === "profiles" ? "verification" : "status";
-      const key = table === "driver_profiles" ? "user_id" : "id";
-      const { error } = await supabase
-        .from(table)
-        .update({ [column]: status })
-        .eq(key, id);
-      if (error) throw error;
+      const result =
+        table === "profiles"
+          ? await supabase.from("profiles").update({ verification: status }).eq("id", id)
+          : table === "vehicles"
+            ? await supabase.from("vehicles").update({ status }).eq("id", id)
+            : table === "companies"
+              ? await supabase.from("companies").update({ status }).eq("id", id)
+              : await supabase.from("driver_profiles").update({ status }).eq("user_id", id);
+      if (result.error) throw result.error;
     },
+
     onSuccess: () => {
       toast.success("Verification updated");
       void queryClient.invalidateQueries();
