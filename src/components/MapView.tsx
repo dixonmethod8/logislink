@@ -100,7 +100,7 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
       const pin = new g.maps.Marker({
         map,
         position: { lat: marker.lat, lng: marker.lng },
-        title: marker.label,
+        title: marker.label ?? null,
         icon: {
           path: g.maps.SymbolPath.CIRCLE,
           scale: marker.kind === "vehicle" ? 9 : 8,
