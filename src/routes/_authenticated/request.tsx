@@ -1,0 +1,298 @@
+import { useEffect, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Loader2, Route as RouteIcon } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAccount } from "@/hooks/useAccount";
+import { LocationPicker, type PickedLocation } from "@/components/LocationPicker";
+import { MapView } from "@/components/MapView";
+import { computeRoute, type RouteInfo } from "@/lib/maps.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { VEHICLE_CATEGORIES, estimateFare, formatTzs } from "@/lib/logistics";
+import type { Database } from "@/integrations/supabase/types";
+
+export const Route = createFileRoute("/_authenticated/request")({
+  head: () => ({
+    meta: [
+      { title: "Request transport — LogisLink Tanzania" },
+      {
+        name: "description",
+        content: "Create a shipment request with live route distance and instant driver quotes.",
+      },
+      { property: "og:title", content: "Request transport — LogisLink" },
+      { property: "og:description", content: "Book verified transport anywhere in Tanzania." },
+    ],
+  }),
+  component: RequestTransport,
+});
+
+type VehicleCategory = Database["public"]["Enums"]["vehicle_category"];
+type Urgency = Database["public"]["Enums"]["urgency_level"];
+
+function RequestTransport() {
+  const { user } = useAccount();
+  const navigate = useNavigate();
+  const route = useServerFn(computeRoute);
+
+  const [pickup, setPickup] = useState<PickedLocation | null>(null);
+  const [dropoff, setDropoff] = useState<PickedLocation | null>(null);
+  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+  const [routing, setRouting] = useState(false);
+
+  const [category, setCategory] = useState<VehicleCategory>("pickup");
+  const [urgency, setUrgency] = useState<Urgency>("standard");
+  const [cargo, setCargo] = useState("");
+  const [weight, setWeight] = useState("");
+  const [dimensions, setDimensions] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [budget, setBudget] = useState("");
+  const [scheduledFor, setScheduledFor] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!pickup || !dropoff) {
+      setRouteInfo(null);
+      return;
+    }
+    setRouting(true);
+    route({
+      data: {
+        originLat: pickup.lat,
+        originLng: pickup.lng,
+        destLat: dropoff.lat,
+        destLng: dropoff.lng,
+      },
+    })
+      .then((info) => {
+        setRouteInfo(info);
+        setBudget((current) => current || String(estimateFare(category, info.distanceKm)));
+      })
+      .catch((error: Error) => toast.error(error.message))
+      .finally(() => setRouting(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickup, dropoff]);
+
+  const suggested = routeInfo ? estimateFare(category, routeInfo.distanceKm) : null;
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    if (!pickup || !dropoff) {
+      toast.error("Choose both pickup and drop-off locations");
+      return;
+    }
+    if (cargo.trim().length < 3) {
+      toast.error("Describe the cargo");
+      return;
+    }
+
+    setSubmitting(true);
+    const { data, error } = await supabase
+      .from("shipments")
+      .insert({
+        customer_id: user.id,
+        pickup_address: pickup.address,
+        pickup_lat: pickup.lat,
+        pickup_lng: pickup.lng,
+        dropoff_address: dropoff.address,
+        dropoff_lat: dropoff.lat,
+        dropoff_lng: dropoff.lng,
+        cargo_description: cargo.trim(),
+        weight_kg: weight ? Number(weight) : null,
+        dimensions: dimensions.trim() || null,
+        special_instructions: instructions.trim() || null,
+        preferred_vehicle: category,
+        urgency,
+        budget_tzs: budget ? Number(budget) : null,
+        distance_km: routeInfo?.distanceKm ?? null,
+        duration_minutes: routeInfo?.durationMinutes ?? null,
+        scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
+        status: "requested",
+      })
+      .select("id, reference")
+      .single();
+    setSubmitting(false);
+
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+
+    await supabase.from("tracking_events").insert({
+      shipment_id: data.id,
+      status: "requested",
+      note: "Shipment request published to drivers",
+    });
+
+    toast.success(`Request ${data.reference} published`);
+    navigate({ to: "/shipments/$id", params: { id: data.id } });
+  }
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="font-display text-2xl font-bold">Request transport</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Verified drivers nearby will send you quotes within minutes.
+        </p>
+      </header>
+
+      <form className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]" onSubmit={submit}>
+        <div className="space-y-6">
+          <section className="surface-panel space-y-4 p-5">
+            <h2 className="font-display text-base font-semibold">Route</h2>
+            <LocationPicker label="Pickup" value={pickup} onChange={setPickup} />
+            <LocationPicker label="Drop-off" value={dropoff} onChange={setDropoff} />
+            <div className="flex items-center gap-3 rounded-lg bg-secondary/60 px-4 py-3 text-sm">
+              <RouteIcon className="size-4 text-muted-foreground" />
+              {routing ? (
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="size-3.5 animate-spin" /> Calculating road distance…
+                </span>
+              ) : routeInfo ? (
+                <span>
+                  <strong>{routeInfo.distanceKm} km</strong> · about{" "}
+                  {Math.floor(routeInfo.durationMinutes / 60) > 0
+                    ? `${Math.floor(routeInfo.durationMinutes / 60)} h `
+                    : ""}
+                  {routeInfo.durationMinutes % 60} min drive
+                </span>
+              ) : (
+                <span className="text-muted-foreground">
+                  Select both locations to see distance and travel time.
+                </span>
+              )}
+            </div>
+          </section>
+
+          <section className="surface-panel space-y-4 p-5">
+            <h2 className="font-display text-base font-semibold">Cargo</h2>
+            <div className="space-y-2">
+              <Label htmlFor="cargo">What are you sending?</Label>
+              <Input
+                id="cargo"
+                value={cargo}
+                onChange={(e) => setCargo(e.target.value)}
+                placeholder="e.g. 40 bags of cement"
+                required
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="weight">Weight (kg)</Label>
+                <Input
+                  id="weight"
+                  type="number"
+                  min="0"
+                  value={weight}
+                  onChange={(e) => setWeight(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="dimensions">Dimensions</Label>
+                <Input
+                  id="dimensions"
+                  value={dimensions}
+                  onChange={(e) => setDimensions(e.target.value)}
+                  placeholder="2m x 1m x 1m"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="instructions">Special instructions</Label>
+              <Textarea
+                id="instructions"
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+                placeholder="Loading help needed, fragile goods, gate code…"
+              />
+            </div>
+          </section>
+        </div>
+
+        <div className="space-y-6">
+          <section className="surface-panel space-y-4 p-5">
+            <h2 className="font-display text-base font-semibold">Vehicle & timing</h2>
+            <div className="space-y-2">
+              <Label>Preferred vehicle</Label>
+              <Select value={category} onValueChange={(v) => setCategory(v as VehicleCategory)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {VEHICLE_CATEGORIES.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Urgency</Label>
+              <Select value={urgency} onValueChange={(v) => setUrgency(v as Urgency)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="standard">Standard</SelectItem>
+                  <SelectItem value="express">Express</SelectItem>
+                  <SelectItem value="scheduled">Scheduled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {urgency === "scheduled" && (
+              <div className="space-y-2">
+                <Label htmlFor="schedule">Pickup time</Label>
+                <Input
+                  id="schedule"
+                  type="datetime-local"
+                  value={scheduledFor}
+                  onChange={(e) => setScheduledFor(e.target.value)}
+                />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="budget">Your budget (TZS)</Label>
+              <Input
+                id="budget"
+                type="number"
+                min="0"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+              />
+              {suggested && (
+                <p className="text-xs text-muted-foreground">
+                  Typical market price for this route: {formatTzs(suggested)}
+                </p>
+              )}
+            </div>
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting && <Loader2 className="size-4 animate-spin" />} Publish request
+            </Button>
+          </section>
+
+          <MapView
+            className="h-72 w-full"
+            polyline={routeInfo?.polyline ?? null}
+            markers={[
+              ...(pickup ? [{ ...pickup, kind: "pickup" as const, label: "Pickup" }] : []),
+              ...(dropoff ? [{ ...dropoff, kind: "dropoff" as const, label: "Drop-off" }] : []),
+            ]}
+          />
+        </div>
+      </form>
+    </div>
+  );
+}
