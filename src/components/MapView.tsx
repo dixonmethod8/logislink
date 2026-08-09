@@ -69,8 +69,9 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
           zoom: 11,
           disableDefaultUI: true,
           zoomControl: true,
-'          ' as never: undefined as never,
-        } as google.maps.MapOptions);
+          gestureHandling: "greedy",
+        });
+
         if (onPick) {
           mapRef.current.addListener("click", (event: google.maps.MapMouseEvent) => {
             if (!event.latLng) return;
