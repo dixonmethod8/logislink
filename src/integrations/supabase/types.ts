@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
@@ -127,8 +127,13 @@ export type Database = {
           body: string | null
           created_at: string
           id: string
+          kind: string
           link: string | null
           read: boolean
+          sent_at: string | null
+          sms_error: string | null
+          sms_status: string
+          sms_to: string | null
           title: string
           user_id: string
         }
@@ -136,8 +141,13 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
+          kind?: string
           link?: string | null
           read?: boolean
+          sent_at?: string | null
+          sms_error?: string | null
+          sms_status?: string
+          sms_to?: string | null
           title: string
           user_id: string
         }
@@ -145,8 +155,13 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
+          kind?: string
           link?: string | null
           read?: boolean
+          sent_at?: string | null
+          sms_error?: string | null
+          sms_status?: string
+          sms_to?: string | null
           title?: string
           user_id?: string
         }
@@ -353,6 +368,87 @@ export type Database = {
             foreignKeyName: "reviews_shipment_id_fkey"
             columns: ["shipment_id"]
             isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shipment_contracts: {
+        Row: {
+          cargo_description: string | null
+          company_id: string | null
+          created_at: string
+          customer_id: string
+          customer_name: string | null
+          customer_signature: string | null
+          customer_signed_at: string | null
+          distance_km: number | null
+          id: string
+          price_tzs: number
+          reference: string
+          shipment_id: string
+          status: string
+          terms: string
+          transporter_id: string | null
+          transporter_name: string | null
+          transporter_signature: string | null
+          transporter_signed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          cargo_description?: string | null
+          company_id?: string | null
+          created_at?: string
+          customer_id: string
+          customer_name?: string | null
+          customer_signature?: string | null
+          customer_signed_at?: string | null
+          distance_km?: number | null
+          id?: string
+          price_tzs: number
+          reference: string
+          shipment_id: string
+          status?: string
+          terms: string
+          transporter_id?: string | null
+          transporter_name?: string | null
+          transporter_signature?: string | null
+          transporter_signed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cargo_description?: string | null
+          company_id?: string | null
+          created_at?: string
+          customer_id?: string
+          customer_name?: string | null
+          customer_signature?: string | null
+          customer_signed_at?: string | null
+          distance_km?: number | null
+          id?: string
+          price_tzs?: number
+          reference?: string
+          shipment_id?: string
+          status?: string
+          terms?: string
+          transporter_id?: string | null
+          transporter_name?: string | null
+          transporter_signature?: string | null
+          transporter_signed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipment_contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipment_contracts_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: true
             referencedRelation: "shipments"
             referencedColumns: ["id"]
           },
@@ -636,6 +732,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      push_notification: {
+        Args: {
+          _body: string
+          _kind: string
+          _link: string
+          _title: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "customer" | "driver" | "company" | "admin"
@@ -684,12 +790,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -713,11 +819,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -738,11 +844,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -763,11 +869,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -780,11 +886,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
