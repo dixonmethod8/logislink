@@ -125,23 +125,32 @@ export const signContract = createServerFn({ method: "POST" })
     if (!contract) throw new Error("Agreement not created yet");
 
     const now = new Date().toISOString();
-    const patch: Record<string, unknown> = {};
+    type Patch = {
+      customer_name?: string;
+      customer_signature?: string;
+      customer_signed_at?: string;
+      transporter_name?: string;
+      transporter_signature?: string;
+      transporter_signed_at?: string;
+      status?: string;
+    };
+    const patch: Patch = {};
     if (contract.customer_id === userId) {
-      patch["customer_name"] = data.fullName;
-      patch["customer_signature"] = data.fullName;
-      patch["customer_signed_at"] = now;
+      patch.customer_name = data.fullName;
+      patch.customer_signature = data.fullName;
+      patch.customer_signed_at = now;
     } else if (contract.transporter_id === userId) {
-      patch["transporter_name"] = data.fullName;
-      patch["transporter_signature"] = data.fullName;
-      patch["transporter_signed_at"] = now;
+      patch.transporter_name = data.fullName;
+      patch.transporter_signature = data.fullName;
+      patch.transporter_signed_at = now;
     } else {
       throw new Error("You are not a party to this agreement");
     }
 
     const bothSigned =
-      (contract.customer_signed_at || patch["customer_signed_at"]) &&
-      (contract.transporter_signed_at || patch["transporter_signed_at"]);
-    patch["status"] = bothSigned ? "signed" : "draft";
+      (contract.customer_signed_at || patch.customer_signed_at) &&
+      (contract.transporter_signed_at || patch.transporter_signed_at);
+    patch.status = bothSigned ? "signed" : "draft";
 
     const { data: updated, error: updateError } = await supabase
       .from("shipment_contracts")
