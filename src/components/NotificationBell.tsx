@@ -101,9 +101,9 @@ export function NotificationBell() {
             <p className="p-4 text-sm text-muted-foreground">No alerts yet.</p>
           )}
           {(data ?? []).map((item) => (
-            <Link
+            <a
               key={item.id}
-              to={item.link ?? "/dashboard"}
+              href={item.link ?? "/dashboard"}
               className={`block border-b px-4 py-3 text-sm last:border-0 hover:bg-muted/50 ${
                 item.read ? "opacity-70" : ""
               }`}
@@ -113,7 +113,7 @@ export function NotificationBell() {
               <p className="mt-1 text-[11px] text-muted-foreground">
                 {new Date(item.created_at).toLocaleString("en-GB")}
               </p>
-            </Link>
+            </a>
           ))}
         </div>
         <div className="border-t p-2">

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { BellRing, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,12 +60,12 @@ function NotificationsPage() {
                 {item.sms_status === "queued" && " · SMS queued"}
               </p>
               {item.link && (
-                <Link
-                  to={item.link}
+                <a
+                  href={item.link}
                   className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
                 >
                   Open
-                </Link>
+                </a>
               )}
             </div>
             {!item.read && (
