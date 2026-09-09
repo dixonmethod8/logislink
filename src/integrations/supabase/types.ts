@@ -122,6 +122,63 @@ export type Database = {
           },
         ]
       }
+      handover_scans: {
+        Row: {
+          code: string | null
+          created_at: string
+          device_label: string | null
+          id: string
+          lat: number | null
+          leg_id: string | null
+          lng: number | null
+          note: string | null
+          scan_type: string
+          scanned_by: string | null
+          shipment_id: string
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          device_label?: string | null
+          id?: string
+          lat?: number | null
+          leg_id?: string | null
+          lng?: number | null
+          note?: string | null
+          scan_type: string
+          scanned_by?: string | null
+          shipment_id: string
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          device_label?: string | null
+          id?: string
+          lat?: number | null
+          leg_id?: string | null
+          lng?: number | null
+          note?: string | null
+          scan_type?: string
+          scanned_by?: string | null
+          shipment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_scans_leg_id_fkey"
+            columns: ["leg_id"]
+            isOneToOne: false
+            referencedRelation: "shipment_legs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "handover_scans_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -454,6 +511,103 @@ export type Database = {
           },
         ]
       }
+      shipment_legs: {
+        Row: {
+          company_id: string | null
+          completed_at: string | null
+          created_at: string
+          distance_km: number | null
+          from_label: string
+          from_lat: number | null
+          from_lng: number | null
+          handover_code: string
+          id: string
+          mode: string
+          price_tzs: number | null
+          sequence: number
+          shipment_id: string
+          started_at: string | null
+          status: string
+          title: string | null
+          to_label: string
+          to_lat: number | null
+          to_lng: number | null
+          transporter_id: string | null
+          updated_at: string
+          vehicle_id: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          distance_km?: number | null
+          from_label: string
+          from_lat?: number | null
+          from_lng?: number | null
+          handover_code?: string
+          id?: string
+          mode?: string
+          price_tzs?: number | null
+          sequence: number
+          shipment_id: string
+          started_at?: string | null
+          status?: string
+          title?: string | null
+          to_label: string
+          to_lat?: number | null
+          to_lng?: number | null
+          transporter_id?: string | null
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          distance_km?: number | null
+          from_label?: string
+          from_lat?: number | null
+          from_lng?: number | null
+          handover_code?: string
+          id?: string
+          mode?: string
+          price_tzs?: number | null
+          sequence?: number
+          shipment_id?: string
+          started_at?: string | null
+          status?: string
+          title?: string | null
+          to_label?: string
+          to_lat?: number | null
+          to_lng?: number | null
+          transporter_id?: string | null
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipment_legs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipment_legs_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipment_legs_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipments: {
         Row: {
           accepted_quote_id: string | null
@@ -469,6 +623,7 @@ export type Database = {
           dropoff_lng: number
           duration_minutes: number | null
           id: string
+          multi_leg: boolean
           photos: string[]
           pickup_address: string
           pickup_lat: number
@@ -481,6 +636,7 @@ export type Database = {
           scheduled_for: string | null
           special_instructions: string | null
           status: Database["public"]["Enums"]["shipment_status"]
+          tracking_code: string
           updated_at: string
           urgency: Database["public"]["Enums"]["urgency_level"]
           vehicle_id: string | null
@@ -500,6 +656,7 @@ export type Database = {
           dropoff_lng: number
           duration_minutes?: number | null
           id?: string
+          multi_leg?: boolean
           photos?: string[]
           pickup_address: string
           pickup_lat: number
@@ -512,6 +669,7 @@ export type Database = {
           scheduled_for?: string | null
           special_instructions?: string | null
           status?: Database["public"]["Enums"]["shipment_status"]
+          tracking_code?: string
           updated_at?: string
           urgency?: Database["public"]["Enums"]["urgency_level"]
           vehicle_id?: string | null
@@ -531,6 +689,7 @@ export type Database = {
           dropoff_lng?: number
           duration_minutes?: number | null
           id?: string
+          multi_leg?: boolean
           photos?: string[]
           pickup_address?: string
           pickup_lat?: number
@@ -543,6 +702,7 @@ export type Database = {
           scheduled_for?: string | null
           special_instructions?: string | null
           status?: Database["public"]["Enums"]["shipment_status"]
+          tracking_code?: string
           updated_at?: string
           urgency?: Database["public"]["Enums"]["urgency_level"]
           vehicle_id?: string | null
@@ -730,6 +890,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_shipment_party: {
+        Args: { _shipment_id: string; _user_id: string }
         Returns: boolean
       }
       push_notification: {
