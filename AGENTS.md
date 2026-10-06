@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep one protected shipment aggregate for journey, legs, scans, tracking, contracts, payments, requirements, and documents because Tujuane promises one continuous shipment record.
