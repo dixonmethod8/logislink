@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
@@ -22,21 +23,22 @@ async function readError(response: Response) {
   throw new Error(`Maps request failed [${response.status}]: ${body}`);
 }
 
-export type PlaceSuggestion = { placeId: string; label: string; secondary: string };
+export type PlaceSuggestion = { placeId: string; label: string; secondary: string; sessionToken: string };
 
 export const searchPlaces = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ query: z.string().trim().min(2).max(200) }).parse(input))
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ query: z.string().trim().min(2).max(200), sessionToken: z.string().uuid() }).parse(input))
   .handler(async ({ data }): Promise<PlaceSuggestion[]> => {
-    const response = await fetch(`${GATEWAY_URL}/places/v1/places:searchText`, {
+    const response = await fetch(`${GATEWAY_URL}/places/v1/places:autocomplete`, {
       method: "POST",
       headers: gatewayHeaders({
         "Content-Type": "application/json",
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress",
+        "X-Goog-FieldMask": "suggestions.placePrediction.placeId,suggestions.placePrediction.text.text,suggestions.placePrediction.structuredFormat.mainText.text,suggestions.placePrediction.structuredFormat.secondaryText.text",
       }),
       body: JSON.stringify({
-        textQuery: data.query,
+        input: data.query,
+        sessionToken: data.sessionToken,
         regionCode: "TZ",
-        maxResultCount: 6,
         locationBias: {
           circle: { center: { latitude: -6.369, longitude: 34.888 }, radius: 500000 },
         },
@@ -44,22 +46,28 @@ export const searchPlaces = createServerFn({ method: "POST" })
     });
     if (!response.ok) await readError(response);
     const json = (await response.json()) as {
-      places?: Array<{ id: string; displayName?: { text?: string }; formattedAddress?: string }>;
+      suggestions?: Array<{ placePrediction?: { placeId?: string; text?: { text?: string }; structuredFormat?: { mainText?: { text?: string }; secondaryText?: { text?: string } } } }>;
     };
-    return (json.places ?? []).map((place) => ({
-      placeId: place.id,
-      label: place.displayName?.text ?? place.formattedAddress ?? "Unknown place",
-      secondary: place.formattedAddress ?? "",
-    }));
+    return (json.suggestions ?? []).flatMap((suggestion) => {
+      const place = suggestion.placePrediction;
+      if (!place?.placeId) return [];
+      return [{
+        placeId: place.placeId,
+        label: place.structuredFormat?.mainText?.text ?? place.text?.text ?? "Unknown place",
+        secondary: place.structuredFormat?.secondaryText?.text ?? "",
+        sessionToken: data.sessionToken,
+      }];
+    });
   });
 
 export type ResolvedPlace = { address: string; lat: number; lng: number };
 
 export const resolvePlace = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ placeId: z.string().trim().min(1).max(300) }).parse(input))
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ placeId: z.string().trim().min(1).max(300), sessionToken: z.string().uuid() }).parse(input))
   .handler(async ({ data }): Promise<ResolvedPlace> => {
     const response = await fetch(
-      `${GATEWAY_URL}/places/v1/places/${encodeURIComponent(data.placeId)}`,
+      `${GATEWAY_URL}/places/v1/places/${encodeURIComponent(data.placeId)}?sessionToken=${encodeURIComponent(data.sessionToken)}`,
       {
         headers: gatewayHeaders({ "X-Goog-FieldMask": "formattedAddress,location,displayName" }),
       },
@@ -79,6 +87,7 @@ export const resolvePlace = createServerFn({ method: "POST" })
   });
 
 export const reverseGeocode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).parse(input),
   )
@@ -105,6 +114,7 @@ export type RouteInfo = {
 };
 
 export const computeRoute = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
       .object({
