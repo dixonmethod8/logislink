@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { NotificationBell } from "@/components/NotificationBell";
 
 type NavItem = { to: string; label: string; icon: typeof Truck; roles: AppRole[] };
 
@@ -64,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const initials = (profile?.full_name ?? user?.email ?? "LL")
+  const initials = (profile?.full_name ?? user?.email ?? "TJ")
     .split(" ")
     .map((part) => part[0])
     .slice(0, 2)
@@ -84,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <span className="grid size-9 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
           <Truck className="size-5" />
         </span>
-        <span className="font-display text-lg font-bold text-sidebar-foreground">LogisLink</span>
+        <span className="font-display text-lg font-bold text-sidebar-foreground">Tujuane</span>
       </Link>
       <NavLinks role={primaryRole} />
       <div className="mt-auto space-y-3">
@@ -124,8 +125,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               {sidebar}
             </SheetContent>
           </Sheet>
-          <span className="font-display text-base font-bold">LogisLink</span>
+          <span className="font-display text-base font-bold">Tujuane</span>
+          <span className="ml-auto"><NotificationBell /></span>
         </header>
+        <div className="hidden items-center justify-end border-b bg-surface px-6 py-2 lg:flex"><NotificationBell /></div>
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>

@@ -22,14 +22,20 @@ import {
 } from "@/components/ui/select";
 import { formatTzs, PAYMENT_METHODS, vehicleLabel } from "@/lib/logistics";
 import { initiatePayment } from "@/lib/payments.functions";
+import { TrackingLabel } from "@/components/TrackingLabel";
+import { TransportAgreement } from "@/components/TransportAgreement";
+import { RelayLegs } from "@/components/RelayLegs";
+import { ShipmentWorkspace } from "@/components/ShipmentWorkspace";
 
 export const Route = createFileRoute("/_authenticated/shipments/$id")({
   head: () => ({
     meta: [
-      { title: "Shipment tracking — LogisLink Tanzania" },
+      { title: "Shipment tracking — Tujuane" },
       { name: "description", content: "Live map tracking, quotes and payment for your shipment." },
-      { property: "og:title", content: "Shipment tracking — LogisLink" },
+      { property: "og:title", content: "Shipment tracking — Tujuane" },
       { property: "og:description", content: "Follow your cargo in real time across Tanzania." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ShipmentDetail,
@@ -237,6 +243,8 @@ function ShipmentDetail() {
         </div>
       </header>
 
+      <ShipmentWorkspace shipmentId={id} status={shipment.status} journeyType={shipment.journey_type} price={shipment.price_tzs ?? shipment.budget_tzs} paid={Boolean(paid)} isCustomer={isCustomer} />
+
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
           <MapView
@@ -418,6 +426,10 @@ function ShipmentDetail() {
           </section>
         </div>
       </div>
+
+      <TrackingLabel trackingCode={shipment.tracking_code} reference={shipment.reference} pickup={shipment.pickup_address} dropoff={shipment.dropoff_address} cargo={shipment.cargo_description} weightKg={shipment.weight_kg} />
+      {(shipment.driver_id || shipment.price_tzs) && <TransportAgreement shipmentId={id} />}
+      <RelayLegs shipmentId={id} trackingCode={shipment.tracking_code} isCustomer={isCustomer} pickupLabel={shipment.pickup_address} dropoffLabel={shipment.dropoff_address} />
     </div>
   );
 }
