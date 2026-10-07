@@ -1,0 +1,154 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, FileCheck2, FileUp, Loader2, ReceiptText, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAccount } from "@/hooks/useAccount";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { formatTzs } from "@/lib/logistics";
+
+type Props = {
+  shipmentId: string;
+  status: string;
+  journeyType: string;
+  price: number | null;
+  paid: boolean;
+  isCustomer: boolean;
+};
+
+const JOURNEY_LABELS: Record<string, string> = {
+  domestic: "Domestic Tanzania",
+  regional_road: "Regional road corridor",
+  sea: "Sea or lake freight",
+  air: "Air freight",
+  obtaining_goods: "Obtaining goods on behalf of customer",
+};
+
+export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid, isCustomer }: Props) {
+  const { user } = useAccount();
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [documentType, setDocumentType] = useState("supporting_evidence");
+  const [uploading, setUploading] = useState(false);
+
+  const requirements = useQuery({
+    queryKey: ["shipment-requirements", shipmentId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shipment_requirements").select("*").eq("shipment_id", shipmentId).order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const documents = useQuery({
+    queryKey: ["shipment-documents", shipmentId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shipment_documents").select("*").eq("shipment_id", shipmentId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const markRequirement = useMutation({
+    mutationFn: async ({ id, complete }: { id: string; complete: boolean }) => {
+      const { error } = await supabase.from("shipment_requirements").update({ status: complete ? "provided" : "needed" }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["shipment-requirements", shipmentId] }),
+  });
+
+  async function upload(file: File) {
+    if (!user) return;
+    if (!title.trim()) return toast.error("Name the document before uploading");
+    setUploading(true);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const filePath = `${user.id}/${shipmentId}/documents/${Date.now()}-${safeName}`;
+    const stored = await supabase.storage.from("cargo-photos").upload(filePath, file);
+    if (stored.error) {
+      setUploading(false);
+      return toast.error(stored.error.message);
+    }
+    const { error } = await supabase.from("shipment_documents").insert({
+      shipment_id: shipmentId,
+      uploaded_by: user.id,
+      title: title.trim(),
+      document_type: documentType,
+      file_path: filePath,
+      status: "uploaded",
+      official_source: false,
+    });
+    setUploading(false);
+    if (error) return toast.error(error.message);
+    setTitle("");
+    toast.success("Evidence uploaded for shipment review");
+    void queryClient.invalidateQueries({ queryKey: ["shipment-documents", shipmentId] });
+  }
+
+  const needed = (requirements.data ?? []).filter((item) => item.status === "needed").length;
+  const nextAction = status === "requested" ? "Compare transporter quotes" : status === "assigned" && !paid ? "Pay and sign the transport agreement" : needed > 0 ? "Provide the remaining journey evidence" : status === "delivered" ? "Journey complete" : "Follow the live journey and handovers";
+
+  return <section className="space-y-4">
+    <div className="surface-panel p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Next action</p>
+          <h2 className="mt-1 font-display text-lg font-semibold">{nextAction}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{JOURNEY_LABELS[journeyType] ?? journeyType}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+          <State label="Transport" value={status.replaceAll("_", " ")} done={status === "delivered"} />
+          <State label="Documents" value={needed ? `${needed} needed` : "ready"} done={needed === 0} />
+          <State label="Payment" value={paid ? "confirmed" : "not confirmed"} done={paid} />
+          <State label="Delivery" value={status === "delivered" ? "confirmed" : "pending"} done={status === "delivered"} />
+        </div>
+      </div>
+    </div>
+
+    <div className="grid gap-6 lg:grid-cols-2">
+      <section className="surface-panel p-5">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold"><FileCheck2 className="size-4" /> Journey requirements</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Tujuane guidance supports preparation. Only the issuing authority can grant an official permit or release.</p>
+        <ul className="mt-4 space-y-3">
+          {(requirements.data ?? []).map((item) => <li key={item.id} className="rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div><p className="text-sm font-medium">{item.title}</p>{item.guidance && <p className="mt-1 text-xs text-muted-foreground">{item.guidance}</p>}</div>
+              <Badge variant="outline">{item.status === "provided" ? "Provided" : "Needed"}</Badge>
+            </div>
+            {isCustomer && <Button size="sm" variant="ghost" className="mt-2" onClick={() => markRequirement.mutate({ id: item.id, complete: item.status !== "provided" })}>
+              <CheckCircle2 className="size-4" /> {item.status === "provided" ? "Mark needed" : "Mark provided"}
+            </Button>}
+          </li>)}
+          {(requirements.data?.length ?? 0) === 0 && <li className="text-sm text-muted-foreground">No additional requirements recorded.</li>}
+        </ul>
+      </section>
+
+      <section className="surface-panel p-5">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold"><FileUp className="size-4" /> Shipment documents</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Uploads are evidence for review, not official permits or government verification.</p>
+        <div className="mt-4 grid gap-3">
+          <div className="space-y-1.5"><Label htmlFor="doc-title">Document name</Label><Input id="doc-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Invoice, delivery note, permit copy…" /></div>
+          <div className="space-y-1.5"><Label htmlFor="doc-type">Type</Label><Input id="doc-type" value={documentType} onChange={(event) => setDocumentType(event.target.value)} /></div>
+          <Input type="file" accept="image/*,application/pdf" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); }} />
+          {uploading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Uploading privately…</p>}
+        </div>
+        <ul className="mt-4 divide-y text-sm">
+          {(documents.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-3"><span>{item.title}</span><Badge variant="outline">{item.official_source ? "Official source" : "Uploaded evidence"}</Badge></li>)}
+          {(documents.data?.length ?? 0) === 0 && <li className="py-3 text-muted-foreground">No documents uploaded yet.</li>}
+        </ul>
+      </section>
+    </div>
+
+    <section className="surface-panel p-5">
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold"><ReceiptText className="size-4" /> Bill centre</h2>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">Transport charge payable to the assigned transporter through Tujuane</span><span className="font-display text-lg font-semibold">{formatTzs(price)}</span></div>
+      <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><ShieldAlert className="size-3.5" /> Payment status is kept separate from transport progress. Tujuane does not present an unconfirmed payment as paid.</p>
+    </section>
+  </section>;
+}
+
+function State({ label, value, done }: { label: string; value: string; done: boolean }) {
+  return <div className="min-w-28 rounded-lg border p-2"><p className="text-muted-foreground">{label}</p><p className={done ? "mt-0.5 font-medium text-success" : "mt-0.5 font-medium capitalize"}>{value}</p></div>;
+}

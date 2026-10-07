@@ -88,13 +88,7 @@ export function NotificationBell() {
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-semibold">Alerts</p>
-          <button
-            type="button"
-            className="text-xs text-muted-foreground hover:text-foreground"
-            onClick={() => void markAllRead()}
-          >
-            Mark all read
-          </button>
+          <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => void markAllRead()}>Mark all read</Button>
         </div>
         <div className="max-h-80 overflow-y-auto">
           {(data ?? []).length === 0 && (

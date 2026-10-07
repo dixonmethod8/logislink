@@ -19,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { VEHICLE_CATEGORIES, estimateFare, formatTzs } from "@/lib/logistics";
+import { VEHICLE_CATEGORIES, formatTzs } from "@/lib/logistics";
+import { calculatePrice } from "@/lib/pricing";
 import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/request")({
@@ -58,6 +59,7 @@ function RequestTransport() {
   const [instructions, setInstructions] = useState("");
   const [budget, setBudget] = useState("");
   const [scheduledFor, setScheduledFor] = useState("");
+  const [journeyType, setJourneyType] = useState("domestic");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -76,14 +78,15 @@ function RequestTransport() {
     })
       .then((info) => {
         setRouteInfo(info);
-        setBudget((current) => current || String(estimateFare(category, info.distanceKm)));
+        setBudget((current) => current || String(calculatePrice({ category, distanceKm: info.distanceKm, weightKg: Number(weight) || 0, urgency }).total));
       })
       .catch((error: Error) => toast.error(error.message))
       .finally(() => setRouting(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickup, dropoff]);
 
-  const suggested = routeInfo ? estimateFare(category, routeInfo.distanceKm) : null;
+  const breakdown = routeInfo ? calculatePrice({ category, distanceKm: routeInfo.distanceKm, weightKg: Number(weight) || 0, urgency }) : null;
+  const suggested = breakdown?.total ?? null;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -118,6 +121,7 @@ function RequestTransport() {
         distance_km: routeInfo?.distanceKm ?? null,
         duration_minutes: routeInfo?.durationMinutes ?? null,
         scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
+        journey_type: journeyType,
         status: "requested",
       })
       .select("id, reference")
@@ -134,6 +138,15 @@ function RequestTransport() {
       status: "requested",
       note: "Shipment request published to drivers",
     });
+
+    const requirementRows = [
+      { shipment_id: data.id, title: "Cargo ownership or supplier evidence", category: "evidence", guidance: "Upload an invoice, receipt, packing list, or another document showing the cargo source." },
+      { shipment_id: data.id, title: "Transport agreement", category: "agreement", guidance: "Customer and assigned transporter sign after a quote is accepted." },
+      ...(journeyType === "regional_road" ? [{ shipment_id: data.id, title: "Border and customs documents", category: "authority", guidance: "Requirements depend on the corridor and cargo. Tujuane records evidence but does not issue customs release." }] : []),
+      ...(journeyType === "sea" || journeyType === "air" ? [{ shipment_id: data.id, title: "Carrier booking and release records", category: "carrier", guidance: "Upload records issued by the contracted carrier or authorised agent." }] : []),
+      ...(journeyType === "obtaining_goods" ? [{ shipment_id: data.id, title: "Purchase authority and supplier invoice", category: "evidence", guidance: "Confirm who may purchase or collect the goods and the approved spending limit." }] : []),
+    ];
+    await supabase.from("shipment_requirements").insert(requirementRows);
 
     toast.success(`Request ${data.reference} published`);
     navigate({ to: "/shipments/$id", params: { id: data.id } });
@@ -225,6 +238,20 @@ function RequestTransport() {
           <section className="surface-panel space-y-4 p-5">
             <h2 className="font-display text-base font-semibold">Vehicle & timing</h2>
             <div className="space-y-2">
+              <Label>Journey type</Label>
+              <Select value={journeyType} onValueChange={setJourneyType}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="domestic">Domestic Tanzania</SelectItem>
+                  <SelectItem value="regional_road">Regional road corridor</SelectItem>
+                  <SelectItem value="sea">Sea or lake freight</SelectItem>
+                  <SelectItem value="air">Air freight</SelectItem>
+                  <SelectItem value="obtaining_goods">Obtain goods for me</SelectItem>
+                </SelectContent>
+              </Select>
+              {journeyType !== "domestic" && <p className="text-xs text-muted-foreground">External carrier, border and authority checks remain subject to manual review until approved connections are available.</p>}
+            </div>
+            <div className="space-y-2">
               <Label>Preferred vehicle</Label>
               <Select value={category} onValueChange={(v) => setCategory(v as VehicleCategory)}>
                 <SelectTrigger>
@@ -273,9 +300,12 @@ function RequestTransport() {
                 onChange={(e) => setBudget(e.target.value)}
               />
               {suggested && (
-                <p className="text-xs text-muted-foreground">
-                  Typical market price for this route: {formatTzs(suggested)}
-                </p>
+                <div className="rounded-lg bg-muted/50 p-3 text-xs">
+                  <p className="font-semibold">Estimated charge: {formatTzs(suggested)}</p>
+                  <ul className="mt-2 space-y-1 text-muted-foreground">{breakdown?.lines.map((line) => <li key={line.label} className="flex justify-between gap-3"><span>{line.label} · {line.detail}</span><span>{formatTzs(line.amount)}</span></li>)}</ul>
+                  <div className="mt-2 flex justify-between border-t pt-2"><span>Tujuane service fee ({Math.round((breakdown?.commission ?? 0) / (breakdown?.subtotal || 1) * 100)}%)</span><span>{formatTzs(breakdown?.commission)}</span></div>
+                  <div className="mt-1 flex justify-between"><span>Estimated transporter payout</span><span>{formatTzs(breakdown?.driverPayout)}</span></div>
+                </div>
               )}
             </div>
             <Button type="submit" className="w-full" disabled={submitting}>
