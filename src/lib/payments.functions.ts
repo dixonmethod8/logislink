@@ -43,7 +43,7 @@ export const initiatePayment = createServerFn({ method: "POST" })
       ...(data.phone || profile?.phone ? { phone: data.phone ?? profile?.phone ?? "" } : {}),
       ...(profile?.email ? { email: profile.email } : {}),
       ...(profile?.full_name ? { name: profile.full_name } : {}),
-      description: `LogisLink ${shipment.reference}`,
+      description: `Tujuane ${shipment.reference}`,
       callbackUrl: `${data.origin}/api/public/webhooks/payments`,
       returnUrl: `${data.origin}/shipments/${shipment.id}`,
     });

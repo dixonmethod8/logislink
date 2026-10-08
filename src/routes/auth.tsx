@@ -22,17 +22,19 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in — LogisLink Tanzania" },
+      { title: "Sign in — Tujuane" },
       {
         name: "description",
         content:
-          "Create a LogisLink account as a customer, driver or transport company and start moving cargo across Tanzania.",
+          "Create a Tujuane account as a customer, driver or transport company and start moving cargo across Tanzania.",
       },
-      { property: "og:title", content: "Sign in — LogisLink Tanzania" },
+      { property: "og:title", content: "Sign in — Tujuane" },
       {
         property: "og:description",
-        content: "Access your LogisLink shipments, jobs and fleet dashboard.",
+        content: "Access your Tujuane shipments, jobs and fleet workspace.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -91,7 +93,7 @@ function AuthPage() {
     }
 
     setBusy(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
@@ -110,7 +112,12 @@ function AuthPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Account created. Welcome to LogisLink!");
+    if (!data.session) {
+      toast.success("Account created. Check your email to confirm it, then sign in.");
+      setTab("signin");
+      return;
+    }
+    toast.success("Account created. Welcome to Tujuane!");
     navigate({ to: "/dashboard" });
   }
 
@@ -138,6 +145,20 @@ function AuthPage() {
     }
     if (result.redirected) return;
     navigate({ to: "/dashboard" });
+  }
+
+  async function forgotPassword() {
+    if (!z.string().email().safeParse(email.trim()).success) {
+      toast.error("Enter your email address first");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Password reset email sent. Check your inbox.");
   }
 
   async function sendOtp(event: React.FormEvent) {
@@ -182,7 +203,7 @@ function AuthPage() {
           <span className="grid size-9 place-items-center rounded-lg bg-primary-foreground/15">
             <Truck className="size-5" />
           </span>
-          <span className="font-display text-lg font-bold">LogisLink</span>
+          <span className="font-display text-lg font-bold">Tujuane</span>
         </Link>
         <div>
           <h1 className="max-w-md font-display text-4xl font-bold leading-tight">
@@ -229,6 +250,7 @@ function AuthPage() {
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy && <Loader2 className="size-4 animate-spin" />} Sign in
                 </Button>
+                <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={() => void forgotPassword()}>Forgot password?</Button>
               </form>
 
               <Divider />

@@ -25,7 +25,7 @@ export function TrackingLabel({ trackingCode, reference, pickup, dropoff, cargo,
         displayValue: false,
         height: 56,
         margin: 0,
-        lineColor: "#0f172a",
+        lineColor: "currentColor",
       });
     }
     void QRCode.toDataURL(trackingCode, { margin: 1, width: 220 }).then(setQr);

@@ -33,7 +33,8 @@ export const Route = createFileRoute("/api/public/cron/dispatch-sms")({
 
         let sent = 0;
         for (const item of queued ?? []) {
-          const result = await sendSms(item.sms_to!, `LogisLink: ${item.title}. ${item.body ?? ""}`.trim());
+          if (!item.sms_to) continue;
+          const result = await sendSms(item.sms_to, `Tujuane: ${item.title}. ${item.body ?? ""}`.trim());
           await supabaseAdmin
             .from("notifications")
             .update({

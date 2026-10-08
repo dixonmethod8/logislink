@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "LogisLink Tanzania — Digital Logistics Marketplace" },
+      { title: "Tujuane — Tanzania Logistics Marketplace" },
       {
         name: "description",
         content:
           "Book verified trucks, pickups and boda bodas across Tanzania. Live GPS tracking, instant quotes and secure mobile money payments.",
       },
-      { name: "author", content: "LogisLink Tanzania" },
+      { name: "author", content: "Tujuane Tanzania" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
