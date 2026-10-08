@@ -19,7 +19,7 @@ export function loadGoogleMaps(): Promise<typeof google> {
       reject(new Error("Map key is not configured"));
       return;
     }
-    const callbackName = "__logislinkMapsReady";
+    const callbackName = "__tujuaneMapsReady";
     (window as unknown as Record<string, unknown>)[callbackName] = () => resolve(window.google);
     const script = document.createElement("script");
     script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&loading=async&libraries=geometry&callback=${callbackName}${
@@ -70,6 +70,8 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
           disableDefaultUI: true,
           zoomControl: true,
           gestureHandling: "greedy",
+          clickableIcons: false,
+          styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }],
         });
 
         if (onPick) {

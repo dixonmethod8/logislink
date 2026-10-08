@@ -99,7 +99,7 @@ async function clickpesaCharge(request: ChargeRequest): Promise<ChargeResult> {
         totalPrice: String(request.amountTzs),
         orderReference: request.reference,
         orderCurrency: "TZS",
-        customerName: request.name ?? "LogisLink customer",
+        customerName: request.name ?? "Tujuane customer",
         customerEmail: request.email ?? "",
         customerPhone: request.phone ? normalisePhone(request.phone) : "",
       };
@@ -134,8 +134,8 @@ async function selcomCharge(request: ChargeRequest): Promise<ChargeResult> {
   const payload = {
     vendor,
     order_id: request.reference,
-    buyer_email: request.email ?? "customer@logislink.co.tz",
-    buyer_name: request.name ?? "LogisLink customer",
+    buyer_email: request.email ?? "customer@tujuane.co.tz",
+    buyer_name: request.name ?? "Tujuane customer",
     buyer_phone: normalisePhone(request.phone),
     amount: request.amountTzs,
     currency: "TZS",
