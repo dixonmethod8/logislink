@@ -40,7 +40,10 @@ export const searchPlaces = createServerFn({ method: "POST" })
         sessionToken: data.sessionToken,
         regionCode: "TZ",
         locationBias: {
-          circle: { center: { latitude: -6.369, longitude: 34.888 }, radius: 500000 },
+          rectangle: {
+            low: { latitude: -11.75, longitude: 29.3 },
+            high: { latitude: -0.95, longitude: 40.5 },
+          },
         },
       }),
     });
