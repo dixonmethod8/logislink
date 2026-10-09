@@ -132,9 +132,14 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
     if (!bounds.isEmpty()) {
       if (markers.length === 1 && !polyline) {
         map.setCenter(bounds.getCenter());
-        map.setZoom(14);
+        map.setZoom(16);
       } else {
-        map.fitBounds(bounds, 64);
+        map.fitBounds(bounds, 72);
+        const listener = g.maps.event.addListenerOnce(map, "idle", () => {
+          const zoom = map.getZoom();
+          if (zoom !== undefined && zoom < 12) map.setZoom(12);
+          g.maps.event.removeListener(listener);
+        });
       }
     }
   }, [markers, polyline]);
