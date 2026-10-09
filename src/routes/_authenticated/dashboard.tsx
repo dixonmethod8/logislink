@@ -11,10 +11,12 @@ import { formatTzs } from "@/lib/logistics";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — LogisLink Tanzania" },
+      { title: "Overview — Tujuane" },
       { name: "description", content: "Track shipments, jobs, earnings and fleet activity." },
-      { property: "og:title", content: "Dashboard — LogisLink Tanzania" },
-      { property: "og:description", content: "Your live logistics overview on LogisLink." },
+      { property: "og:title", content: "Overview — Tujuane" },
+      { property: "og:description", content: "Your live logistics overview on Tujuane." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Dashboard,

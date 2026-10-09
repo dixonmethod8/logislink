@@ -9,13 +9,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
     meta: [
-      { title: "Alerts — LogisLink Tanzania" },
+      { title: "Alerts — Tujuane" },
       {
         name: "description",
         content: "Every quote, payment, pickup and delivery update for your shipments.",
       },
-      { property: "og:title", content: "Alerts — LogisLink" },
+      { property: "og:title", content: "Alerts — Tujuane" },
       { property: "og:description", content: "Shipment alerts in one place." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: NotificationsPage,
