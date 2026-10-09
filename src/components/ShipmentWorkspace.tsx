@@ -62,14 +62,18 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
 
   async function upload(file: File) {
     if (!user) return;
-    if (!title.trim()) return toast.error("Name the document before uploading");
+    if (!title.trim()) {
+      toast.error("Name the document before uploading");
+      return;
+    }
     setUploading(true);
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
     const filePath = `${user.id}/${shipmentId}/documents/${Date.now()}-${safeName}`;
     const stored = await supabase.storage.from("cargo-photos").upload(filePath, file);
     if (stored.error) {
       setUploading(false);
-      return toast.error(stored.error.message);
+      toast.error(stored.error.message);
+      return;
     }
     const { error } = await supabase.from("shipment_documents").insert({
       shipment_id: shipmentId,
@@ -81,7 +85,10 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
       official_source: false,
     });
     setUploading(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     setTitle("");
     toast.success("Evidence uploaded for shipment review");
     void queryClient.invalidateQueries({ queryKey: ["shipment-documents", shipmentId] });

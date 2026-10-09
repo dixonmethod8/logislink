@@ -26,13 +26,15 @@ import type { Database } from "@/integrations/supabase/types";
 export const Route = createFileRoute("/_authenticated/request")({
   head: () => ({
     meta: [
-      { title: "Request transport — LogisLink Tanzania" },
+      { title: "Request transport — Tujuane" },
       {
         name: "description",
         content: "Create a shipment request with live route distance and instant driver quotes.",
       },
-      { property: "og:title", content: "Request transport — LogisLink" },
+      { property: "og:title", content: "Request transport — Tujuane" },
       { property: "og:description", content: "Book verified transport anywhere in Tanzania." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: RequestTransport,

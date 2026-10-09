@@ -13,10 +13,12 @@ import { formatTzs, COMMISSION_RATE, vehicleLabel } from "@/lib/logistics";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Admin console — LogisLink Tanzania" },
+      { title: "Operations — Tujuane" },
       { name: "description", content: "Verify drivers, vehicles and companies, monitor revenue." },
-      { property: "og:title", content: "Admin console — LogisLink" },
-      { property: "og:description", content: "Platform operations for LogisLink Tanzania." },
+      { property: "og:title", content: "Operations — Tujuane" },
+      { property: "og:description", content: "Platform operations for Tujuane Tanzania." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminConsole,

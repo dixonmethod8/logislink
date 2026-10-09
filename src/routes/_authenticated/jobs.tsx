@@ -18,10 +18,12 @@ import type { Database } from "@/integrations/supabase/types";
 export const Route = createFileRoute("/_authenticated/jobs")({
   head: () => ({
     meta: [
-      { title: "Job board — LogisLink Tanzania" },
+      { title: "Transport jobs — Tujuane" },
       { name: "description", content: "Open loads near you, quotes and active trips for drivers." },
-      { property: "og:title", content: "Driver job board — LogisLink" },
-      { property: "og:description", content: "Find loads and get paid on LogisLink Tanzania." },
+      { property: "og:title", content: "Transport jobs — Tujuane" },
+      { property: "og:description", content: "Find loads and manage assigned journeys on Tujuane." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: JobBoard,

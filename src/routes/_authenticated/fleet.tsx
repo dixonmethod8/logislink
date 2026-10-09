@@ -23,10 +23,12 @@ import type { Database } from "@/integrations/supabase/types";
 export const Route = createFileRoute("/_authenticated/fleet")({
   head: () => ({
     meta: [
-      { title: "Fleet & drivers — LogisLink Tanzania" },
+      { title: "Fleet & drivers — Tujuane" },
       { name: "description", content: "Register vehicles, manage drivers and track verification." },
-      { property: "og:title", content: "Fleet management — LogisLink" },
-      { property: "og:description", content: "Manage your transport company fleet on LogisLink." },
+      { property: "og:title", content: "Fleet management — Tujuane" },
+      { property: "og:description", content: "Manage your transport company fleet on Tujuane." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Fleet,
