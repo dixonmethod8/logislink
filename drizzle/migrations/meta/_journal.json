@@ -8,6 +8,13 @@
       "when": 1791347238377,
       "tag": "0000_add_unified_shipment_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791521072164,
+      "tag": "0001_tighten_permissive_rls_policies",
+      "breakpoints": true
     }
   ]
 }
