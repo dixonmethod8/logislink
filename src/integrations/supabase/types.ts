@@ -288,6 +288,7 @@ export type Database = {
           national_id_number: string | null
           national_id_url: string | null
           phone: string | null
+          signature_path: string | null
           updated_at: string
           verification: Database["public"]["Enums"]["verification_status"]
         }
@@ -301,6 +302,7 @@ export type Database = {
           national_id_number?: string | null
           national_id_url?: string | null
           phone?: string | null
+          signature_path?: string | null
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
         }
@@ -314,6 +316,7 @@ export type Database = {
           national_id_number?: string | null
           national_id_url?: string | null
           phone?: string | null
+          signature_path?: string | null
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
         }

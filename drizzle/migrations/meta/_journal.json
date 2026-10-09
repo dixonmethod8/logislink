@@ -15,6 +15,13 @@
       "when": 1791521072164,
       "tag": "0001_tighten_permissive_rls_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791522697472,
+      "tag": "0002_signatures",
+      "breakpoints": true
     }
   ]
 }
