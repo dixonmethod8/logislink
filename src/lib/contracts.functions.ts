@@ -119,9 +119,9 @@ export const signContract = createServerFn({ method: "POST" })
     const { supabase, userId, claims } = context;
     const email = (claims as { email?: string }).email;
     if (!email) throw new Error("Your account has no email/password sign-in. Set a password first.");
-    const verify = await fetch(`${process.env.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    const verify = await fetch(`${process.env["SUPABASE_URL"]}/auth/v1/token?grant_type=password`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", apikey: process.env.SUPABASE_PUBLISHABLE_KEY! },
+      headers: { "Content-Type": "application/json", apikey: process.env["SUPABASE_PUBLISHABLE_KEY"]! },
       body: JSON.stringify({ email, password: data.password }),
     });
     if (!verify.ok) throw new Error("Incorrect password — signature not applied");
