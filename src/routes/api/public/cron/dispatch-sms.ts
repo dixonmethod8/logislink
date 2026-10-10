@@ -20,9 +20,17 @@ export const Route = createFileRoute("/api/public/cron/dispatch-sms")({
         }
 
         const { smsConfigured, sendSms } = await import("@/lib/sms.server");
-        if (!smsConfigured()) return json({ ok: true, sent: 0, note: "SMS provider not configured" });
-
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        if (!smsConfigured()) {
+          // Simulation mode: mark queued SMS as simulated so they show in the app's message log.
+          const { data: simulated } = await supabaseAdmin
+            .from("notifications")
+            .update({ sms_status: "simulated", sent_at: new Date().toISOString() })
+            .eq("sms_status", "queued")
+            .select("id");
+          return json({ ok: true, sent: 0, simulated: simulated?.length ?? 0 });
+        }
+
         const { data: queued } = await supabaseAdmin
           .from("notifications")
           .select("id, title, body, sms_to")

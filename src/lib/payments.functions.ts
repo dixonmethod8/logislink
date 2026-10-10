@@ -34,9 +34,11 @@ export const initiatePayment = createServerFn({ method: "POST" })
       .maybeSingle();
 
     const reference = `${shipment.reference}-${Date.now().toString(36).toUpperCase()}`;
-    const { chargeCustomer } = await import("@/lib/payments.server");
+    const { chargeCustomer, providerConfigured } = await import("@/lib/payments.server");
 
-    const charge = await chargeCustomer({
+    const charge = !providerConfigured()
+      ? { provider: "simulation", providerRef: `SIM-${reference}`, checkoutUrl: null, status: "pending", raw: { simulated: true } }
+      : await chargeCustomer({
       reference,
       amountTzs: amount,
       method: data.method,
@@ -66,6 +68,7 @@ export const initiatePayment = createServerFn({ method: "POST" })
     if (insertError) throw new Error(insertError.message);
 
     return {
+      simulated: charge.provider === "simulation",
       paymentId: payment.id,
       status: payment.status,
       checkoutUrl: payment.checkout_url,
@@ -85,4 +88,27 @@ export const getPaymentStatus = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!payment) throw new Error("Payment not found");
     return payment;
+  });
+
+/** Simulation mode only: customer approves the prompt with a 4-digit PIN. */
+export const confirmSimulatedPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ paymentId: z.string().uuid(), pin: z.string().regex(/^\d{4}$/) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: payment } = await context.supabase
+      .from("payments")
+      .select("id, shipment_id, customer_id, provider, status")
+      .eq("id", data.paymentId)
+      .maybeSingle();
+    if (!payment || payment.customer_id !== context.userId) throw new Error("Payment not found");
+    if (payment.provider !== "simulation") throw new Error("This payment is handled by the live provider");
+    if (payment.status === "paid") return { status: "paid" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("payments").update({ status: "paid", updated_at: new Date().toISOString() }).eq("id", payment.id);
+    if (payment.shipment_id) {
+      await supabaseAdmin.from("tracking_events").insert({ shipment_id: payment.shipment_id, note: "Payment confirmed (simulation mode)" });
+    }
+    return { status: "paid" };
   });

@@ -233,6 +233,16 @@ async function azampayCharge(request: ChargeRequest): Promise<ChargeResult> {
   };
 }
 
+/** True when the active provider has its merchant credentials. Otherwise payments run in simulation mode. */
+export function providerConfigured() {
+  const need: Record<string, string[]> = {
+    clickpesa: ["CLICKPESA_CLIENT_ID", "CLICKPESA_API_KEY"],
+    selcom: ["SELCOM_API_KEY", "SELCOM_API_SECRET", "SELCOM_VENDOR"],
+    azampay: ["AZAMPAY_CLIENT_ID", "AZAMPAY_CLIENT_SECRET", "AZAMPAY_APP_NAME"],
+  };
+  return (need[activeProvider()] ?? need["clickpesa"]!).every((key) => Boolean(process.env[key]));
+}
+
 export async function chargeCustomer(request: ChargeRequest): Promise<ChargeResult> {
   switch (activeProvider()) {
     case "selcom":
