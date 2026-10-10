@@ -38,7 +38,7 @@ const NEXT_STATUS: Partial<Record<ShipmentStatus, { next: ShipmentStatus; label:
 };
 
 function JobBoard() {
-  const { user } = useAccount();
+  const { user, profile } = useAccount();
   const queryClient = useQueryClient();
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, { price: string; eta: string }>>({});
 
@@ -171,6 +171,7 @@ function JobBoard() {
     mutationFn: async (shipmentId: string) => {
       const draft = quoteDrafts[shipmentId];
       const price = Number(draft?.price ?? 0);
+      if (!profile?.signature_path) throw new Error("Upload your signature in Account settings before quoting");
       if (!price || price < 500) throw new Error("Enter a realistic price in TZS");
       const { error } = await supabase.from("quotes").insert({
         shipment_id: shipmentId,

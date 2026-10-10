@@ -129,7 +129,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="ml-auto"><NotificationBell /></span>
         </header>
         <div className="hidden items-center justify-end border-b bg-surface px-6 py-2 lg:flex"><NotificationBell /></div>
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+          {profile && !profile.signature_path && (
+            <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">
+              Add your signature to start requesting, quoting and signing.{" "}
+              <Link to="/profile" className="font-medium underline">Add signature</Link>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

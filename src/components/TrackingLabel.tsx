@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
-import { Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -31,6 +31,24 @@ export function TrackingLabel({ trackingCode, reference, pickup, dropoff, cargo,
     void QRCode.toDataURL(trackingCode, { margin: 1, width: 220 }).then(setQr);
   }, [trackingCode]);
 
+  async function download() {
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ unit: "mm", format: "a6", orientation: "landscape" });
+    const canvas = document.createElement("canvas");
+    JsBarcode(canvas, trackingCode, { format: "CODE128", displayValue: true, height: 60, margin: 4 });
+    doc.setFontSize(9);
+    doc.text("TUJUANE — Master tracking", 6, 8);
+    doc.setFontSize(16);
+    doc.text(trackingCode, 6, 16);
+    doc.setFontSize(8);
+    doc.text(`Order ${reference}`, 6, 21);
+    doc.addImage(canvas.toDataURL("image/png"), "PNG", 6, 25, 95, 28);
+    if (qr) doc.addImage(qr, "PNG", 108, 4, 36, 36);
+    const info = [`From: ${pickup}`, `To: ${dropoff}`, `Cargo: ${cargo}`, `Weight: ${weightKg ? `${weightKg} kg` : "As declared"}`];
+    doc.text(doc.splitTextToSize(info.join("\n"), 135) as string[], 6, 60);
+    doc.save(`Tujuane-label-${trackingCode}.pdf`);
+  }
+
   return (
     <section className="surface-panel space-y-4 p-5 print:border print:shadow-none">
       <div className="flex items-start justify-between gap-4">
@@ -40,9 +58,14 @@ export function TrackingLabel({ trackingCode, reference, pickup, dropoff, cargo,
             Print and attach to the packaging. Every transporter scans this code at handover.
           </p>
         </div>
-        <Button variant="outline" size="sm" className="print:hidden" onClick={() => window.print()}>
-          <Printer className="size-4" /> Print
-        </Button>
+        <div className="flex gap-2 print:hidden">
+          <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Printer className="size-4" /> Print
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void download()}>
+            <Download className="size-4" /> Download
+          </Button>
+        </div>
       </div>
 
       <div className="rounded-xl border bg-card p-4">

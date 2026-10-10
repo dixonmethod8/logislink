@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatTzs } from "@/lib/logistics";
+import { SignaturePad } from "@/components/SignaturePad";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -122,6 +123,15 @@ function ProfilePage() {
         </div>
         <VerificationBadge status={profile?.verification ?? "unverified"} />
       </header>
+
+      <section className="surface-panel space-y-3 p-5">
+        <h2 className="font-display text-base font-semibold">Signature</h2>
+        <p className="text-xs text-muted-foreground">
+          Required before you can request, quote or sign agreements. Draw it below or upload a photo of your signature.
+        </p>
+        {!profile?.signature_path && <p className="text-xs text-destructive">No signature on file yet.</p>}
+        <SignaturePad />
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="surface-panel space-y-4 p-5">
