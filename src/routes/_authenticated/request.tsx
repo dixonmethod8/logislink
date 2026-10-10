@@ -44,7 +44,7 @@ type VehicleCategory = Database["public"]["Enums"]["vehicle_category"];
 type Urgency = Database["public"]["Enums"]["urgency_level"];
 
 function RequestTransport() {
-  const { user } = useAccount();
+  const { user, profile } = useAccount();
   const navigate = useNavigate();
   const route = useServerFn(computeRoute);
 
@@ -92,6 +92,10 @@ function RequestTransport() {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!profile?.signature_path) {
+      toast.error("Upload your signature in Account settings before requesting transport");
+      return;
+    }
     if (!user) return;
     if (!pickup || !dropoff) {
       toast.error("Choose both pickup and drop-off locations");
