@@ -111,11 +111,24 @@ export const signContract = createServerFn({ method: "POST" })
       .object({
         shipmentId: z.string().uuid(),
         fullName: z.string().trim().min(3).max(120),
+        password: z.string().min(1).max(200),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { supabase, userId, claims } = context;
+    const email = (claims as { email?: string }).email;
+    if (!email) throw new Error("Your account has no email/password sign-in. Set a password first.");
+    const verify = await fetch(`${process.env.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: process.env.SUPABASE_PUBLISHABLE_KEY! },
+      body: JSON.stringify({ email, password: data.password }),
+    });
+    if (!verify.ok) throw new Error("Incorrect password — signature not applied");
+
+    const { data: me } = await supabase.from("profiles").select("signature_path").eq("id", userId).maybeSingle();
+    if (!me?.signature_path) throw new Error("Upload your signature in Account settings before signing");
+
     const { data: contract, error } = await supabase
       .from("shipment_contracts")
       .select("*")
@@ -137,11 +150,11 @@ export const signContract = createServerFn({ method: "POST" })
     const patch: Patch = {};
     if (contract.customer_id === userId) {
       patch.customer_name = data.fullName;
-      patch.customer_signature = data.fullName;
+      patch.customer_signature = me.signature_path;
       patch.customer_signed_at = now;
     } else if (contract.transporter_id === userId) {
       patch.transporter_name = data.fullName;
-      patch.transporter_signature = data.fullName;
+      patch.transporter_signature = me.signature_path;
       patch.transporter_signed_at = now;
     } else {
       throw new Error("You are not a party to this agreement");
@@ -167,4 +180,32 @@ export const signContract = createServerFn({ method: "POST" })
       });
     }
     return updated;
+  });
+
+export const contractSignatureImages = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ shipmentId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    // RLS limits this read to the parties of the contract.
+    const { data: contract } = await context.supabase
+      .from("shipment_contracts")
+      .select("customer_signature, transporter_signature, customer_signed_at, transporter_signed_at")
+      .eq("shipment_id", data.shipmentId)
+      .maybeSingle();
+    if (!contract) throw new Error("Agreement not found");
+    if (!contract.customer_signed_at || !contract.transporter_signed_at) throw new Error("Both parties must sign first");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    async function toDataUrl(path: string | null) {
+      if (!path || !path.includes("/")) return null;
+      const { data: file } = await supabaseAdmin.storage.from("signatures").download(path);
+      if (!file) return null;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return `data:${file.type || "image/png"};base64,${btoa(bin)}`;
+    }
+    return {
+      customer: await toDataUrl(contract.customer_signature),
+      transporter: await toDataUrl(contract.transporter_signature),
+    };
   });
