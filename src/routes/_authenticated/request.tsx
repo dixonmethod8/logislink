@@ -167,7 +167,7 @@ function RequestTransport() {
         <div className="space-y-6">
           <section className="surface-panel space-y-4 p-5">
             <h2 className="font-display text-base font-semibold">Route</h2>
-            <LocationPicker label="Pickup" value={pickup} onChange={setPickup} />
+            <LocationPicker label="Pickup (your current location by default)" autoLocate value={pickup} onChange={setPickup} />
             <LocationPicker label="Drop-off" value={dropoff} onChange={setDropoff} />
             <div className="flex items-center gap-3 rounded-lg bg-secondary/60 px-4 py-3 text-sm">
               <RouteIcon className="size-4 text-muted-foreground" />

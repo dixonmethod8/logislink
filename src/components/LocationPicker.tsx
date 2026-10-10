@@ -13,9 +13,10 @@ type Props = {
   placeholder?: string;
   value: PickedLocation | null;
   onChange: (value: PickedLocation | null) => void;
+  autoLocate?: boolean;
 };
 
-export function LocationPicker({ label, placeholder, value, onChange }: Props) {
+export function LocationPicker({ label, placeholder, value, onChange, autoLocate }: Props) {
   const search = useServerFn(searchPlaces);
   const resolve = useServerFn(resolvePlace);
   const reverse = useServerFn(reverseGeocode);
@@ -54,6 +55,14 @@ export function LocationPicker({ label, placeholder, value, onChange }: Props) {
     }, 350);
     return () => clearTimeout(timer);
   }, [query, search]);
+
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!autoLocate || autoRan.current || value) return;
+    autoRan.current = true;
+    useCurrentLocation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoLocate]);
 
   const id = useMemo(() => `loc-${label.replace(/\s+/g, "-").toLowerCase()}`, [label]);
 
@@ -123,7 +132,7 @@ export function LocationPicker({ label, placeholder, value, onChange }: Props) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={useCurrentLocation} disabled={busy}>
-          <LocateFixed className="size-3.5" /> Use my current location
+          <LocateFixed className="size-3.5" /> {autoLocate ? "Re-detect my location" : "Use my current location"}
         </Button>
         {accuracy !== null && value && <span className="text-xs text-muted-foreground">Accuracy ±{Math.round(accuracy)} m</span>}
       </div>
