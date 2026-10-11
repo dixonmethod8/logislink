@@ -154,7 +154,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
           {uploading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Uploading privately…</p>}
         </div>
         <ul className="mt-4 divide-y text-sm">
-          {(documents.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-3"><span>{item.title}</span><span className="flex items-center gap-2"><Badge variant="outline">{item.official_source ? "Official source" : "Uploaded evidence"}</Badge><Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} onClick={() => void downloadDoc(item.file_path)}><Download className="size-4" /></Button></span></li>)}
+          {(documents.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-3"><span>{item.title}</span><span className="flex items-center gap-2"><Badge variant="outline">{item.official_source ? "Official source" : "Uploaded evidence"}</Badge><Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} disabled={!item.file_path} onClick={() => item.file_path && void downloadDoc(item.file_path)}><Download className="size-4" /></Button></span></li>)}
           {(documents.data?.length ?? 0) === 0 && <li className="py-3 text-muted-foreground">No documents uploaded yet.</li>}
         </ul>
       </section>

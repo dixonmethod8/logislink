@@ -12,3 +12,6 @@
 - [x] Unified shipment requirements, private evidence uploads and bill centre
 - [ ] Email alerts (blocked: needs a verified sender domain)
 - [ ] SMS sending live (blocked: needs SMS provider credentials)
+- [x] Simulation mode: mobile-money PIN approval, simulated SMS log, simulated LATRA/TRA/NIDA format checks (clearly labelled)
+- [x] Downloads: signed agreement, tracking label, receipts, shipment & verification documents
+- [x] Data retention: old alerts and abandoned payments auto-removed
