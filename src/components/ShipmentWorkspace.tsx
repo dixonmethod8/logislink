@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, FileCheck2, FileUp, Loader2, ReceiptText, ShieldAlert } from "lucide-react";
+import { Download, CheckCircle2, FileCheck2, FileUp, Loader2, ReceiptText, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/useAccount";
@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { formatTzs } from "@/lib/logistics";
+import { useServerFn } from "@tanstack/react-start";
+import { documentLink } from "@/lib/compliance.functions";
 
 type Props = {
   shipmentId: string;
@@ -94,6 +96,16 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
     void queryClient.invalidateQueries({ queryKey: ["shipment-documents", shipmentId] });
   }
 
+  const link = useServerFn(documentLink);
+  async function downloadDoc(path: string) {
+    try {
+      const { url } = await link({ data: { bucket: "cargo-photos", path } });
+      window.open(url, "_blank", "noopener");
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  }
+
   const needed = (requirements.data ?? []).filter((item) => item.status === "needed").length;
   const nextAction = status === "requested" ? "Compare transporter quotes" : status === "assigned" && !paid ? "Pay and sign the transport agreement" : needed > 0 ? "Provide the remaining journey evidence" : status === "delivered" ? "Journey complete" : "Follow the live journey and handovers";
 
@@ -142,7 +154,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
           {uploading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Uploading privately…</p>}
         </div>
         <ul className="mt-4 divide-y text-sm">
-          {(documents.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-3"><span>{item.title}</span><Badge variant="outline">{item.official_source ? "Official source" : "Uploaded evidence"}</Badge></li>)}
+          {(documents.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-3"><span>{item.title}</span><span className="flex items-center gap-2"><Badge variant="outline">{item.official_source ? "Official source" : "Uploaded evidence"}</Badge><Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} disabled={!item.file_path} onClick={() => item.file_path && void downloadDoc(item.file_path)}><Download className="size-4" /></Button></span></li>)}
           {(documents.data?.length ?? 0) === 0 && <li className="py-3 text-muted-foreground">No documents uploaded yet.</li>}
         </ul>
       </section>

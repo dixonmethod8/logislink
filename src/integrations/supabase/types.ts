@@ -1017,6 +1017,7 @@ export type Database = {
         Args: { _shipment_id: string; _user_id: string }
         Returns: boolean
       }
+      purge_stale_data: { Args: never; Returns: Json }
       push_notification: {
         Args: {
           _body: string

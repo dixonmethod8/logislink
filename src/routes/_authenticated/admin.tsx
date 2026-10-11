@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ShieldCheck, Users, Truck, Banknote } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/useAccount";
+import { AdminCompliance } from "@/components/AdminCompliance";
 import { VerificationBadge, StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -121,6 +122,8 @@ function AdminConsole() {
           Verify participants and monitor marketplace health.
         </p>
       </header>
+
+      <AdminCompliance />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
