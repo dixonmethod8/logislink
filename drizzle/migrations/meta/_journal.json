@@ -22,6 +22,13 @@
       "when": 1791522697472,
       "tag": "0002_signatures",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791698747181,
+      "tag": "0003_data_retention",
+      "breakpoints": true
     }
   ]
 }
