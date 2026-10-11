@@ -419,6 +419,31 @@ function ShipmentDetail() {
               <p className="flex items-center gap-2 text-sm font-medium text-success">
                 <Truck className="size-4" /> Payment confirmed
               </p>
+              {(() => {
+                const receipt = paymentsQuery.data?.find((p) => p.status === "paid");
+                return receipt ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() =>
+                      void downloadReceipt({
+                        reference: shipment.reference,
+                        trackingCode: shipment.tracking_code ?? null,
+                        pickup: shipment.pickup_address,
+                        dropoff: shipment.dropoff_address,
+                        amountTzs: receipt.amount_tzs,
+                        method: receipt.method,
+                        provider: receipt.provider ?? "",
+                        paidAt: receipt.updated_at ?? receipt.created_at,
+                        paymentId: receipt.id,
+                      })
+                    }
+                  >
+                    Download receipt (PDF)
+                  </Button>
+                ) : null;
+              })()}
             </section>
           )}
 
