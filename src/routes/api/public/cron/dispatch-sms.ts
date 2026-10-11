@@ -21,6 +21,7 @@ export const Route = createFileRoute("/api/public/cron/dispatch-sms")({
 
         const { smsConfigured, sendSms } = await import("@/lib/sms.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await supabaseAdmin.rpc("purge_stale_data");
         if (!smsConfigured()) {
           // Simulation mode: mark queued SMS as simulated so they show in the app's message log.
           const { data: simulated } = await supabaseAdmin

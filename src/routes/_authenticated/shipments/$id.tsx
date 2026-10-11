@@ -21,7 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatTzs, PAYMENT_METHODS, vehicleLabel } from "@/lib/logistics";
-import { initiatePayment } from "@/lib/payments.functions";
+import { initiatePayment, confirmSimulatedPayment } from "@/lib/payments.functions";
+import { downloadReceipt } from "@/lib/receipt";
 import { TrackingLabel } from "@/components/TrackingLabel";
 import { TransportAgreement } from "@/components/TransportAgreement";
 import { RelayLegs } from "@/components/RelayLegs";
@@ -46,6 +47,9 @@ function ShipmentDetail() {
   const { user } = useAccount();
   const queryClient = useQueryClient();
   const pay = useServerFn(initiatePayment);
+  const confirmSim = useServerFn(confirmSimulatedPayment);
+  const [simPaymentId, setSimPaymentId] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
 
   const [method, setMethod] = useState("mpesa");
   const [payPhone, setPayPhone] = useState("");
@@ -175,6 +179,11 @@ function ShipmentDetail() {
     onSuccess: (result) => {
       if (result.checkoutUrl) {
         window.location.href = result.checkoutUrl;
+        return;
+      }
+      if (result.simulated) {
+        setSimPaymentId(result.paymentId);
+        toast.message("Simulation mode: enter any 4-digit PIN to approve.");
         return;
       }
       toast.success("Check your phone and approve the payment prompt.");
@@ -372,6 +381,31 @@ function ShipmentDetail() {
                 {startPayment.isPending && <Loader2 className="size-4 animate-spin" />}
                 Pay {formatTzs(shipment.price_tzs)}
               </Button>
+              {simPaymentId && (
+                <div className="space-y-2 rounded-lg border border-dashed p-3">
+                  <p className="text-xs text-muted-foreground">
+                    Simulated mobile-money prompt — no real money moves until merchant credentials are added.
+                  </p>
+                  <Label htmlFor="sim-pin">Mobile money PIN</Label>
+                  <Input id="sim-pin" inputMode="numeric" maxLength={4} type="password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+                  <Button
+                    className="w-full"
+                    disabled={pin.length !== 4}
+                    onClick={() =>
+                      confirmSim({ data: { paymentId: simPaymentId, pin } })
+                        .then(() => {
+                          toast.success("Payment confirmed");
+                          setSimPaymentId(null);
+                          setPin("");
+                          void queryClient.invalidateQueries({ queryKey: ["payments", id] });
+                        })
+                        .catch((e: Error) => toast.error(e.message))
+                    }
+                  >
+                    Approve payment
+                  </Button>
+                </div>
+              )}
               {(paymentsQuery.data?.length ?? 0) > 0 && (
                 <p className="text-xs text-muted-foreground">
                   Last attempt: {paymentsQuery.data?.[0]?.status}
