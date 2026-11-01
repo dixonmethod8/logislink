@@ -1,5 +1,10 @@
 # Tujuane roadmap
 
+- [ ] Apply supplied fleet/shipment UI direction and document gap improvements
+- [ ] Add tracking-aware AI shipment issue recommendations
+- [ ] Add Account password change with reauthentication and validation
+- [ ] Verify new customer/transporter flows and remaining integration limitations
+
 - [x] Alerts: in-app notifications on quote accepted, payment confirmed, pickup, in transit, delivered
 - [x] Alert delivery: SMS queue + dispatcher endpoint (needs SMS provider credentials)
 - [x] Distance + weight pricing engine (rate card per vehicle class, long-haul taper, urgency, waiting time)

@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatTzs, vehicleLabel } from "@/lib/logistics";
 import type { Database } from "@/integrations/supabase/types";
+import { RouteCostSimulation } from "@/components/RouteCostSimulation";
 
 export const Route = createFileRoute("/_authenticated/jobs")({
   head: () => ({
@@ -381,6 +382,7 @@ function JobBoard() {
           )}
         </TabsContent>
       </Tabs>
+      <RouteCostSimulation />
     </div>
   );
 }

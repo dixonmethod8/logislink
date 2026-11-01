@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatTzs } from "@/lib/logistics";
 import { SignaturePad } from "@/components/SignaturePad";
+import { ChangePassword } from "@/components/ChangePassword";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -123,6 +124,8 @@ function ProfilePage() {
         </div>
         <VerificationBadge status={profile?.verification ?? "unverified"} />
       </header>
+
+      <ChangePassword />
 
       <section className="surface-panel space-y-3 p-5">
         <h2 className="font-display text-base font-semibold">Signature</h2>
