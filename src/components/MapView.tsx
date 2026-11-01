@@ -58,6 +58,7 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
   const mapRef = useRef<google.maps.Map | null>(null);
   const overlaysRef = useRef<Array<google.maps.Marker | google.maps.Polyline>>([]);
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +81,7 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
             onPick({ lat: event.latLng.lat(), lng: event.latLng.lng() });
           });
         }
+        setReady(true);
       })
       .catch((err: Error) => !cancelled && setError(err.message));
     return () => {
@@ -137,12 +139,13 @@ export function MapView({ markers = [], polyline, className, onPick }: Props) {
         map.fitBounds(bounds, 72);
         const listener = g.maps.event.addListenerOnce(map, "idle", () => {
           const zoom = map.getZoom();
-          if (zoom !== undefined && zoom < 12) map.setZoom(12);
+          // Keep inter-regional endpoints visible; only cap excessive street-level zoom.
+          if (zoom !== undefined && zoom > 16) map.setZoom(16);
           g.maps.event.removeListener(listener);
         });
       }
     }
-  }, [markers, polyline]);
+  }, [markers, polyline, ready]);
 
   if (error) {
     return (

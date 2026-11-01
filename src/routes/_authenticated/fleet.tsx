@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/select";
 import { VEHICLE_CATEGORIES, vehicleLabel } from "@/lib/logistics";
 import type { Database } from "@/integrations/supabase/types";
+import { MapView } from "@/components/MapView";
+import { RouteCostSimulation } from "@/components/RouteCostSimulation";
 
 export const Route = createFileRoute("/_authenticated/fleet")({
   head: () => ({
@@ -81,7 +83,7 @@ function Fleet() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("driver_profiles")
-        .select("user_id, status, rating, total_jobs, is_online")
+        .select("user_id, status, rating, total_jobs, is_online, current_lat, current_lng, last_ping")
         .eq("company_id", company.data!.id);
       if (error) throw error;
       return data;
@@ -139,6 +141,12 @@ function Fleet() {
           Register your company, add vehicles and monitor your drivers.
         </p>
       </header>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-lg font-semibold">Fleet overview</h2><span className="text-xs text-muted-foreground">Last shared phone locations · not a dedicated device feed</span></div>
+        <MapView className="h-80 w-full" markers={(drivers.data ?? []).flatMap((driver) => driver.current_lat !== null && driver.current_lng !== null ? [{ lat: driver.current_lat, lng: driver.current_lng, kind: "vehicle" as const, label: `${driver.is_online ? "Online" : "Offline"} · ${driver.last_ping ? new Date(driver.last_ping).toLocaleString() : "No timestamp"}` }] : [])} />
+        {(drivers.data ?? []).filter((driver) => driver.current_lat !== null && driver.current_lng !== null).length === 0 && <p className="text-xs text-muted-foreground">No driver locations shared yet.</p>}
+      </section>
 
       {!company.data ? (
         <section className="surface-panel max-w-xl space-y-4 p-5">
@@ -271,6 +279,7 @@ function Fleet() {
           </section>
         </div>
       </div>
+      <RouteCostSimulation />
     </div>
   );
 }

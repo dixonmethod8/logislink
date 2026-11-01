@@ -65,7 +65,7 @@
 }
 
 :root {
-  --radius: 0.65rem;
+  --radius: 0.5rem;
   --background: oklch(0.985 0.004 250);
   --foreground: oklch(0.22 0.035 254);
   --surface: oklch(1 0 0);
@@ -74,13 +74,13 @@
   --card-foreground: oklch(0.22 0.035 254);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.035 254);
-  --primary: oklch(0.34 0.075 256);
+  --primary: oklch(0.39 0.065 215);
   --primary-foreground: oklch(0.985 0.005 250);
   --secondary: oklch(0.955 0.008 250);
   --secondary-foreground: oklch(0.3 0.05 256);
   --muted: oklch(0.955 0.008 250);
   --muted-foreground: oklch(0.52 0.024 254);
-  --accent: oklch(0.76 0.155 68);
+  --accent: oklch(0.8 0.13 85);
   --accent-foreground: oklch(0.24 0.045 60);
   --destructive: oklch(0.577 0.223 27);
   --destructive-foreground: oklch(0.985 0.005 250);
@@ -98,11 +98,11 @@
   --chart-3: oklch(0.62 0.14 155);
   --chart-4: oklch(0.6 0.12 240);
   --chart-5: oklch(0.52 0.024 254);
-  --sidebar: oklch(0.29 0.062 256);
+  --sidebar: oklch(0.25 0.05 225);
   --sidebar-foreground: oklch(0.9 0.015 250);
   --sidebar-primary: oklch(0.76 0.155 68);
   --sidebar-primary-foreground: oklch(0.24 0.045 60);
-  --sidebar-accent: oklch(0.35 0.06 256);
+  --sidebar-accent: oklch(0.33 0.055 225);
   --sidebar-accent-foreground: oklch(0.97 0.008 250);
   --sidebar-border: oklch(0.38 0.055 256);
   --sidebar-ring: oklch(0.76 0.155 68);
@@ -168,14 +168,14 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 }
 
 @utility surface-panel {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   box-shadow: var(--shadow-card);
 }
 
@@ -193,3 +193,11 @@
   background-clip: text;
   color: transparent;
 }
+
+.issue-prose { overflow-wrap: anywhere; line-height: 1.75; }
+.issue-prose h2, .issue-prose h3 { margin-top: 1.25rem; margin-bottom: .5rem; font-weight: 600; }
+.issue-prose ol { list-style: decimal; padding-left: 1.5rem; }
+.issue-prose ul { list-style: disc; padding-left: 1.5rem; }
+.issue-prose p, .issue-prose li { margin-bottom: .6rem; }
+.issue-prose a { color: var(--primary); text-decoration: underline; }
+.transport-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sidebar), transparent); pointer-events: none; }

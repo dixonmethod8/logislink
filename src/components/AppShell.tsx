@@ -47,7 +47,7 @@ function NavLinks({ role, onNavigate }: { role: AppRole; onNavigate?: () => void
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                ? "border-l-2 border-sidebar-primary bg-sidebar-accent text-sidebar-primary"
                 : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
             )}
           >
@@ -128,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="font-display text-base font-bold">Tujuane</span>
           <span className="ml-auto"><NotificationBell /></span>
         </header>
-        <div className="hidden items-center justify-end border-b bg-surface px-6 py-2 lg:flex"><NotificationBell /></div>
+        <div className="hidden items-center justify-between border-b bg-surface px-8 py-3 lg:flex"><span className="text-sm font-medium text-muted-foreground">Tanzania · {primaryRole === "customer" ? "Shipment workspace" : "Transport operations"}</span><div className="flex items-center gap-4"><NotificationBell /><Link to="/profile" aria-label="Account settings"><Avatar className="size-8"><AvatarFallback className="bg-primary text-primary-foreground text-xs">{initials}</AvatarFallback></Avatar></Link></div></div>
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           {profile && !profile.signature_path && (
             <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">

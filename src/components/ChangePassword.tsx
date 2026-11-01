@@ -38,7 +38,7 @@ export function ChangePassword() {
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {success && <p role="status" className="text-sm text-success">Password changed successfully.</p>}
-      <div className="flex flex-wrap items-center gap-4"><Button disabled={pending} type="submit">{pending ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />} Change password</Button><Link to="/auth" search={{ mode: "forgot" }} className="text-sm text-muted-foreground underline">Forgot current password?</Link></div>
+      <div className="flex flex-wrap items-center gap-4"><Button disabled={pending} type="submit">{pending ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />} Change password</Button><Link to="/auth" search={{ mode: "signin" }} className="text-sm text-muted-foreground underline">Forgot current password?</Link></div>
     </form>
   </section>;
 }
