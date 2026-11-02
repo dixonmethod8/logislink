@@ -7,6 +7,8 @@ import { StatusBadge, VerificationBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatTzs } from "@/lib/logistics";
+import { MapView } from "@/components/MapView";
+import transportPhoto from "@/assets/tanzania-transport.jpg";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -55,7 +57,7 @@ function Dashboard() {
       const [shipments, jobs, driver, payments] = await Promise.all([
         supabase
           .from("shipments")
-          .select("id, reference, status, price_tzs, budget_tzs, pickup_address, dropoff_address, created_at")
+          .select("id, reference, status, price_tzs, budget_tzs, pickup_address, dropoff_address, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, created_at")
           .order("created_at", { ascending: false })
           .limit(6),
         supabase
@@ -111,11 +113,11 @@ function Dashboard() {
         </div>
         <div className="flex gap-2">
           {isDriverish ? (
-            <Button asChild>
+            <Button asChild variant="accent">
               <Link to="/jobs">Find loads</Link>
             </Button>
           ) : (
-            <Button asChild>
+            <Button asChild variant="accent">
               <Link to="/request">Request transport</Link>
             </Button>
           )}
@@ -156,7 +158,9 @@ function Dashboard() {
         />
       </div>
 
-      <section className="surface-panel">
+      <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-lg font-semibold">{isDriverish ? "Transport overview" : "Shipment plan"}</h2><span className="text-xs text-muted-foreground">Pickup and destination overview</span></div>{data?.shipments.length ? <MapView className="h-80 w-full" markers={(data.shipments ?? []).flatMap((s) => [{ lat: s.pickup_lat, lng: s.pickup_lng, label: `${s.reference} pickup`, kind: "pickup" as const }, { lat: s.dropoff_lat, lng: s.dropoff_lng, label: `${s.reference} destination`, kind: "dropoff" as const }])} /> : <img src={transportPhoto} alt="Cargo transport in Tanzania" width={1536} height={768} className="h-64 w-full rounded-lg object-cover" />}<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{["Documents", "Transport", "Bills", "Delivery"].map((label) => <Button key={label} asChild variant="outline" className="justify-between"><Link to="/shipments">{label}<Package className="size-4" /></Link></Button>)}</div></section>
+
+      <section className="border-t">
         <div className="flex items-center justify-between border-b p-5">
           <h2 className="font-display text-lg font-semibold">Recent activity</h2>
           <Button asChild variant="ghost" size="sm">

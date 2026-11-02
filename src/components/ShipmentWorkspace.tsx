@@ -11,6 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { formatTzs } from "@/lib/logistics";
 import { useServerFn } from "@tanstack/react-start";
 import { documentLink } from "@/lib/compliance.functions";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ShipmentReferences } from "@/components/ShipmentReferences";
+import { downloadShipmentRecord } from "@/lib/shipment-export";
+import { Package, Truck } from "lucide-react";
 
 type Props = {
   shipmentId: string;
@@ -19,6 +23,11 @@ type Props = {
   price: number | null;
   paid: boolean;
   isCustomer: boolean;
+  reference: string;
+  trackingCode: string | null;
+  pickup: string;
+  dropoff: string;
+  cargo: string;
 };
 
 const JOURNEY_LABELS: Record<string, string> = {
@@ -29,7 +38,7 @@ const JOURNEY_LABELS: Record<string, string> = {
   obtaining_goods: "Obtaining goods on behalf of customer",
 };
 
-export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid, isCustomer }: Props) {
+export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid, isCustomer, reference, trackingCode, pickup, dropoff, cargo }: Props) {
   const { user } = useAccount();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
@@ -126,8 +135,12 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
       </div>
     </div>
 
+    <Tabs defaultValue="documents">
+      <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4"><TabsTrigger value="documents" className="gap-2 py-3"><FileCheck2 className="size-4" /> Documents</TabsTrigger><TabsTrigger value="transport" className="gap-2 py-3"><Truck className="size-4" /> Transport</TabsTrigger><TabsTrigger value="bills" className="gap-2 py-3"><ReceiptText className="size-4" /> Bills</TabsTrigger><TabsTrigger value="delivery" className="gap-2 py-3"><Package className="size-4" /> Delivery</TabsTrigger></TabsList>
+      <TabsContent value="documents" className="space-y-5 pt-4">
+      <div className="flex justify-end"><Button variant="outline" size="sm" onClick={() => void downloadShipmentRecord({ reference, trackingCode, status, pickup, dropoff, cargo, requirements: requirements.data ?? [], documents: documents.data ?? [] })}><Download className="size-4" /> Download shipment record</Button></div>
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="surface-panel p-5">
+      <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-base font-semibold"><FileCheck2 className="size-4" /> Journey requirements</h2>
         <p className="mt-1 text-xs text-muted-foreground">Tujuane guidance supports preparation. Only the issuing authority can grant an official permit or release.</p>
         <ul className="mt-4 space-y-3">
@@ -144,7 +157,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
         </ul>
       </section>
 
-      <section className="surface-panel p-5">
+      <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-base font-semibold"><FileUp className="size-4" /> Shipment documents</h2>
         <p className="mt-1 text-xs text-muted-foreground">Uploads are evidence for review, not official permits or government verification.</p>
         <div className="mt-4 grid gap-3">
@@ -154,17 +167,24 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
           {uploading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Uploading privately…</p>}
         </div>
         <ul className="mt-4 divide-y text-sm">
-          {(documents.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-3"><span>{item.title}</span><span className="flex items-center gap-2"><Badge variant="outline">{item.official_source ? "Official source" : "Uploaded evidence"}</Badge><Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} disabled={!item.file_path} onClick={() => item.file_path && void downloadDoc(item.file_path)}><Download className="size-4" /></Button></span></li>)}
+          {(documents.data ?? []).map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words">{item.title}{item.external_reference && <span className="block text-xs text-muted-foreground">{item.document_type.replaceAll("_", " ")} · {item.external_reference}</span>}</span><span className="flex items-center gap-2"><Badge variant="outline">{item.external_reference ? "Unverified reference" : item.official_source ? "Official source" : "Uploaded evidence"}</Badge>{item.file_path && <Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} onClick={() => item.file_path && void downloadDoc(item.file_path)}><Download className="size-4" /></Button>}</span></li>)}
           {(documents.data?.length ?? 0) === 0 && <li className="py-3 text-muted-foreground">No documents uploaded yet.</li>}
         </ul>
       </section>
     </div>
+    <ShipmentReferences shipmentId={shipmentId} />
+    </TabsContent>
+    <TabsContent value="transport" className="space-y-3 py-5"><h3 className="font-display font-semibold">{status.replaceAll("_", " ")}</h3><p className="text-sm">{pickup} → {dropoff}</p><p className="text-sm text-muted-foreground">{cargo}</p><Button variant="outline" onClick={() => document.getElementById("shipment-tracking")?.scrollIntoView({ behavior: "smooth" })}><Truck className="size-4" /> View map and timeline</Button></TabsContent>
+    <TabsContent value="bills" className="py-4">
 
-    <section className="surface-panel p-5">
+    <section className="space-y-3">
       <h2 className="flex items-center gap-2 font-display text-base font-semibold"><ReceiptText className="size-4" /> Bill centre</h2>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">Transport charge payable to the assigned transporter through Tujuane</span><span className="font-display text-lg font-semibold">{formatTzs(price)}</span></div>
       <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><ShieldAlert className="size-3.5" /> Payment status is kept separate from transport progress. Tujuane does not present an unconfirmed payment as paid.</p>
     </section>
+    </TabsContent>
+    <TabsContent value="delivery" className="space-y-3 py-5"><h3 className="font-display font-semibold">{status === "delivered" ? "Delivery recorded" : "Delivery pending"}</h3><p className="text-sm text-muted-foreground">{status === "delivered" ? "Review the handover evidence and tracking timeline. Report any mismatch before treating goods as received." : "The transporter’s delivery scan and supporting evidence will appear in the same shipment timeline."}</p><Button variant="outline" onClick={() => document.getElementById("shipment-tracking")?.scrollIntoView({ behavior: "smooth" })}><Package className="size-4" /> View delivery evidence</Button></TabsContent>
+    </Tabs>
   </section>;
 }
 

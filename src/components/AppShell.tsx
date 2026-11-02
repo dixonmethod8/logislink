@@ -26,7 +26,7 @@ type NavItem = { to: string; label: string; icon: typeof Truck; roles: AppRole[]
 const NAV: NavItem[] = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, roles: ["customer", "driver", "company", "admin"] },
   { to: "/request", label: "New shipment", icon: PackagePlus, roles: ["customer", "company", "admin"] },
-  { to: "/shipments", label: "My shipments", icon: Boxes, roles: ["customer", "company", "admin"] },
+  { to: "/shipments", label: "My shipments", icon: Boxes, roles: ["customer", "driver", "company", "admin"] },
   { to: "/jobs", label: "Job board", icon: RouteIcon, roles: ["driver", "company", "admin"] },
   { to: "/fleet", label: "Fleet & drivers", icon: Users, roles: ["company", "admin"] },
   { to: "/admin", label: "Admin console", icon: ShieldCheck, roles: ["admin"] },
