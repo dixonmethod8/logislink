@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VEHICLE_CATEGORIES } from "@/lib/logistics";
+import transportPhoto from "@/assets/tanzania-transport.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Book verified transport across Tanzania with live tracking and secure mobile money payments.",
+          "Plan cargo journeys, share tracking and review documents with clearly labelled payment simulations.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -46,8 +47,8 @@ const STEPS = [
   },
   {
     icon: Smartphone,
-    title: "Pay with mobile money",
-    body: "M-Pesa, Airtel Money, Mixx, HaloPesa or card. Funds are captured against the trip reference.",
+    title: "Review the bill",
+    body: "See itemised estimates and recorded payments. Simulation mode is clearly labelled; live payments require an approved provider.",
   },
   {
     icon: ShieldCheck,
@@ -80,23 +81,21 @@ function Landing() {
         </div>
       </header>
 
-      <section className="hero-gradient">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div className="text-primary-foreground">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 px-3 py-1 text-xs font-medium">
-              <BadgeCheck className="size-3.5" /> Verified drivers · Nationwide coverage
+      <section className="transport-cover relative isolate overflow-hidden bg-sidebar">
+        <img src={transportPhoto} alt="Cargo truck travelling through Tanzania" width={1536} height={768} className="absolute inset-0 h-full w-full object-cover" />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:py-20">
+          <div className="max-w-xl text-sidebar-foreground">
+            <span className="inline-flex items-center gap-2 text-xs font-medium">
+              <BadgeCheck className="size-3.5 text-accent" /> Tanzania · Continuous cargo journeys
             </span>
             <h1 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl">
-              Move anything across <span className="text-gradient-accent">Tanzania</span>, tracked
-              end to end.
+              Tujuane
             </h1>
-            <p className="mt-4 max-w-xl text-base text-primary-foreground/80">
-              One marketplace for boda bodas, pickups, tippers, tankers and 35-tonne trailers.
-              Request transport in under a minute, compare real quotes and pay securely with mobile
-              money.
+            <p className="mt-4 max-w-md text-lg text-sidebar-foreground">
+              Your shipment, from preparation to delivery. Compare transporter quotes, keep your documents together, and follow every handover.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="secondary">
+              <Button asChild size="lg" variant="accent">
                 <Link to="/auth" search={{ mode: "signup", role: "customer" }}>
                   Request transport <ArrowRight className="size-4" />
                 </Link>
@@ -105,48 +104,31 @@ function Landing() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
+                className="border-sidebar-foreground/30 bg-sidebar/40 text-sidebar-foreground hover:bg-sidebar-accent"
               >
                 <Link to="/auth" search={{ mode: "signup", role: "driver" }}>
                   Drive & earn
                 </Link>
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 text-primary-foreground">
+            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 text-sidebar-foreground">
               {[
                 ["16", "Vehicle classes"],
-                ["24/7", "Live tracking"],
-                ["4", "Mobile money networks"],
+                ["1", "Shipment record"],
+                ["1", "Continuous timeline"],
               ].map(([value, label]) => (
                 <div key={label}>
                   <dt className="font-display text-2xl font-bold">{value}</dt>
-                  <dd className="text-xs text-primary-foreground/70">{label}</dd>
+                  <dd className="text-xs text-sidebar-foreground/80">{label}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <div className="surface-panel p-6">
-            <h2 className="font-display text-lg font-semibold">Fleet on the platform</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              From a single parcel to heavy machinery — one request form covers them all.
-            </p>
-            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-              {VEHICLE_CATEGORIES.slice(0, 10).map((vehicle) => (
-                <li
-                  key={vehicle.value}
-                  className="rounded-lg border bg-background/60 px-3 py-2 text-sm"
-                >
-                  <span className="font-medium">{vehicle.label}</span>
-                  <span className="block text-xs text-muted-foreground">{vehicle.capacity}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-20">
+      <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="font-display text-3xl font-bold">How a delivery runs</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Every step stays inside one Tujuane shipment record — one code, one timeline, every handover.
