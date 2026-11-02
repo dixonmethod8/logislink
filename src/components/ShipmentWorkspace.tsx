@@ -116,7 +116,8 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
   }
 
   const needed = (requirements.data ?? []).filter((item) => item.status === "needed").length;
-  const nextAction = status === "requested" ? "Compare transporter quotes" : status === "assigned" && !paid ? "Pay and sign the transport agreement" : needed > 0 ? "Provide the remaining journey evidence" : status === "delivered" ? "Journey complete" : "Follow the live journey and handovers";
+  const documentsKnown = !requirements.isPending && !requirements.error && (requirements.data?.length ?? 0) > 0;
+  const nextAction = status === "draft" ? "Complete and publish your shipment request" : status === "requested" || status === "quoted" ? "Compare transporter quotes" : status === "assigned" && !paid ? "Pay and sign the transport agreement" : !documentsKnown ? "Review the shipment requirements" : needed > 0 ? "Provide the remaining journey evidence" : status === "delivered" ? "Journey complete" : "Follow the live journey and handovers";
 
   return <section className="space-y-4">
     <div className="surface-panel p-5">
@@ -128,7 +129,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <State label="Transport" value={status.replaceAll("_", " ")} done={status === "delivered"} />
-          <State label="Documents" value={needed ? `${needed} needed` : "ready"} done={needed === 0} />
+          <State label="Documents" value={!documentsKnown ? "review needed" : needed ? `${needed} needed` : "provided"} done={documentsKnown && needed === 0} />
           <State label="Payment" value={paid ? "confirmed" : "not confirmed"} done={paid} />
           <State label="Delivery" value={status === "delivered" ? "confirmed" : "pending"} done={status === "delivered"} />
         </div>
@@ -153,7 +154,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
               <CheckCircle2 className="size-4" /> {item.status === "provided" ? "Mark needed" : "Mark provided"}
             </Button>}
           </li>)}
-          {(requirements.data?.length ?? 0) === 0 && <li className="text-sm text-muted-foreground">No additional requirements recorded.</li>}
+          {(requirements.data?.length ?? 0) === 0 && <li className="text-sm text-muted-foreground">Requirements have not been recorded. A review is needed; this is not confirmation that cargo is unrestricted.</li>}
         </ul>
       </section>
 

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
       { title: "Account — Tujuane" },
-      { name: "description", content: "Update your profile, identity documents and wallet." },
+      { name: "description", content: "Manage your Tujuane password, signature, profile, private documents and wallet." },
       { property: "og:title", content: "Account — Tujuane" },
       { property: "og:description", content: "Manage your Tujuane identity and payouts." },
       { property: "og:type", content: "website" },
