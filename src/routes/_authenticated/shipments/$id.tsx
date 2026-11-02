@@ -27,6 +27,8 @@ import { TrackingLabel } from "@/components/TrackingLabel";
 import { TransportAgreement } from "@/components/TransportAgreement";
 import { RelayLegs } from "@/components/RelayLegs";
 import { ShipmentWorkspace } from "@/components/ShipmentWorkspace";
+import { ShipmentIssueHelp } from "@/components/ShipmentIssueHelp";
+import transportPhoto from "@/assets/tanzania-transport.jpg";
 
 export const Route = createFileRoute("/_authenticated/shipments/$id")({
   head: () => ({
@@ -252,9 +254,11 @@ function ShipmentDetail() {
         </div>
       </header>
 
-      <ShipmentWorkspace shipmentId={id} status={shipment.status} journeyType={shipment.journey_type} price={shipment.price_tzs ?? shipment.budget_tzs} paid={Boolean(paid)} isCustomer={isCustomer} />
+      <div className="relative h-40 overflow-hidden rounded-lg"><img src={transportPhoto} alt="Cargo truck on a Tanzanian road" className="h-full w-full object-cover" width={1536} height={768} /><span className="absolute bottom-3 left-4 bg-sidebar px-3 py-1 text-sm font-medium text-sidebar-foreground">One shipment · One continuous journey</span></div>
+      {isCustomer && <Button variant="outline" asChild><Link to="/request" search={{ repeat: id }}>Repeat shipment</Link></Button>}
+      <ShipmentWorkspace shipmentId={id} status={shipment.status} journeyType={shipment.journey_type} price={shipment.price_tzs ?? shipment.budget_tzs} paid={Boolean(paid)} isCustomer={isCustomer} reference={shipment.reference} trackingCode={shipment.tracking_code} pickup={shipment.pickup_address} dropoff={shipment.dropoff_address} cargo={shipment.cargo_description} />
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <div id="shipment-tracking" className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
           <MapView
             className="h-80 w-full"
@@ -489,6 +493,7 @@ function ShipmentDetail() {
       <TrackingLabel trackingCode={shipment.tracking_code} reference={shipment.reference} pickup={shipment.pickup_address} dropoff={shipment.dropoff_address} cargo={shipment.cargo_description} weightKg={shipment.weight_kg} />
       {(shipment.driver_id || shipment.price_tzs) && <TransportAgreement shipmentId={id} />}
       <RelayLegs shipmentId={id} trackingCode={shipment.tracking_code} isCustomer={isCustomer} pickupLabel={shipment.pickup_address} dropoffLabel={shipment.dropoff_address} />
+      {isCustomer && <ShipmentIssueHelp key={id} shipmentId={id} />}
     </div>
   );
 }

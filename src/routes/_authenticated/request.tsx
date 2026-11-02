@@ -22,8 +22,10 @@ import {
 import { VEHICLE_CATEGORIES, formatTzs } from "@/lib/logistics";
 import { calculatePrice } from "@/lib/pricing";
 import type { Database } from "@/integrations/supabase/types";
+import { z } from "zod";
 
 export const Route = createFileRoute("/_authenticated/request")({
+  validateSearch: z.object({ repeat: z.string().uuid().optional() }),
   head: () => ({
     meta: [
       { title: "Request transport — Tujuane" },
@@ -44,6 +46,7 @@ type VehicleCategory = Database["public"]["Enums"]["vehicle_category"];
 type Urgency = Database["public"]["Enums"]["urgency_level"];
 
 function RequestTransport() {
+  const { repeat } = Route.useSearch();
   const { user, profile } = useAccount();
   const navigate = useNavigate();
   const route = useServerFn(computeRoute);
@@ -63,6 +66,21 @@ function RequestTransport() {
   const [scheduledFor, setScheduledFor] = useState("");
   const [journeyType, setJourneyType] = useState("domestic");
   const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!repeat || !user) return;
+    let active = true;
+    void supabase.from("shipments").select("*").eq("id", repeat).eq("customer_id", user.id).single().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data) { toast.error("Could not load the original shipment"); return; }
+      setPickup({ address: data.pickup_address, lat: data.pickup_lat, lng: data.pickup_lng });
+      setDropoff({ address: data.dropoff_address, lat: data.dropoff_lat, lng: data.dropoff_lng });
+      setCargo(data.cargo_description); setWeight(data.weight_kg?.toString() ?? ""); setDimensions(data.dimensions ?? ""); setCategory(data.preferred_vehicle ?? "pickup"); setJourneyType(data.journey_type); setInstructions(data.special_instructions ?? ""); setCopied(true);
+      // Identity, approvals, references, signatures, payment and accepted quotes are never copied.
+    });
+    return () => { active = false; };
+  }, [repeat, user]);
 
   useEffect(() => {
     if (!pickup || !dropoff) {
@@ -166,12 +184,13 @@ function RequestTransport() {
           Verified drivers nearby will send you quotes within minutes.
         </p>
       </header>
+      {copied && <p className="border-l-2 border-accent bg-accent/10 p-3 text-sm">New request from a previous shipment. Check the cargo and route; prices and requirements are recalculated. Old references, approvals and payments are not copied.</p>}
 
       <form className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]" onSubmit={submit}>
         <div className="space-y-6">
           <section className="surface-panel space-y-4 p-5">
             <h2 className="font-display text-base font-semibold">Route</h2>
-            <LocationPicker label="Pickup (your current location by default)" autoLocate value={pickup} onChange={setPickup} />
+            <LocationPicker label="Pickup (your current location by default)" autoLocate={!repeat} value={pickup} onChange={setPickup} />
             <LocationPicker label="Drop-off" value={dropoff} onChange={setDropoff} />
             <div className="flex items-center gap-3 rounded-lg bg-secondary/60 px-4 py-3 text-sm">
               <RouteIcon className="size-4 text-muted-foreground" />

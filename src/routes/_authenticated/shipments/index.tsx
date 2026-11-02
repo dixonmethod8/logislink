@@ -29,12 +29,16 @@ function ShipmentsList() {
     queryKey: ["shipments", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
+      if (!user) return [];
+      const legs = await supabase.from("shipment_legs").select("shipment_id").eq("transporter_id", user.id);
+      if (legs.error) throw legs.error;
+      const relayIds = [...new Set((legs.data ?? []).map((leg) => leg.shipment_id))];
       const { data, error } = await supabase
         .from("shipments")
         .select(
           "id, reference, status, pickup_address, dropoff_address, price_tzs, budget_tzs, preferred_vehicle, distance_km, created_at",
         )
-        .eq("customer_id", user!.id)
+        .or(`customer_id.eq.${user.id},driver_id.eq.${user.id}${relayIds.length ? `,id.in.(${relayIds.join(",")})` : ""}`)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
