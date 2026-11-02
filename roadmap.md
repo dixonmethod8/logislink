@@ -1,9 +1,11 @@
 # Tujuane roadmap
 
-- [ ] Apply supplied fleet/shipment UI direction and document gap improvements
-- [ ] Add tracking-aware AI shipment issue recommendations
-- [ ] Add Account password change with reauthentication and validation
+- [x] Apply supplied fleet/shipment UI direction, references, repeat bookings, record downloads and local route-cost simulations
+- [x] Add tracking-aware customer AI shipment issue recommendations (English/Kiswahili)
+- [x] Add Account password change with reauthentication and validation
 - [ ] Verify new customer/transporter flows and remaining integration limitations
+- [ ] Authorized carrier, government, insurance, device tracking and live settlement integrations (blocked: approved partners and credentials)
+- [ ] Remaining advanced document features: delegated professionals, malware/OCR pipeline, controlled returns/refunds, intermodal capacity reservations and accounting reconciliation (blocked: workflow and partner scope confirmation)
 
 - [x] Alerts: in-app notifications on quote accepted, payment confirmed, pickup, in transit, delivered
 - [x] Alert delivery: SMS queue + dispatcher endpoint (needs SMS provider credentials)

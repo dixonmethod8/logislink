@@ -9,7 +9,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VEHICLE_CATEGORIES } from "@/lib/logistics";
 import transportPhoto from "@/assets/tanzania-transport.jpg";
 
 export const Route = createFileRoute("/")({
