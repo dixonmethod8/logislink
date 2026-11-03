@@ -19,7 +19,7 @@ export function loadGoogleMaps(): Promise<typeof google> {
       reject(new Error("Map key is not configured"));
       return;
     }
-    const callbackName = "__tujuaneMapsReady";
+    const callbackName = "__logislinkMapsReady";
     (window as unknown as Record<string, unknown>)[callbackName] = () => resolve(window.google);
     const script = document.createElement("script");
     script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&loading=async&libraries=geometry&callback=${callbackName}${

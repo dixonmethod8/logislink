@@ -11,10 +11,10 @@ import { formatTzs, vehicleLabel } from "@/lib/logistics";
 export const Route = createFileRoute("/_authenticated/shipments/")({
   head: () => ({
     meta: [
-      { title: "My shipments — Tujuane" },
+      { title: "My shipments — LogisLink" },
       { name: "description", content: "All your transport requests, quotes and deliveries." },
-      { property: "og:title", content: "My shipments — Tujuane" },
-      { property: "og:description", content: "Every Tujuane shipment journey in one place." },
+      { property: "og:title", content: "My shipments — LogisLink" },
+      { property: "og:description", content: "Every LogisLink shipment journey in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

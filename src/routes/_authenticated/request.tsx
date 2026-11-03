@@ -28,12 +28,12 @@ export const Route = createFileRoute("/_authenticated/request")({
   validateSearch: z.object({ repeat: z.string().uuid().optional() }),
   head: () => ({
     meta: [
-      { title: "Request transport — Tujuane" },
+      { title: "Request transport — LogisLink" },
       {
         name: "description",
         content: "Create a shipment request with live route distance and instant driver quotes.",
       },
-      { property: "og:title", content: "Request transport — Tujuane" },
+      { property: "og:title", content: "Request transport — LogisLink" },
       { property: "og:description", content: "Book verified transport anywhere in Tanzania." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -166,7 +166,7 @@ function RequestTransport() {
     const requirementRows = [
       { shipment_id: data.id, title: "Cargo ownership or supplier evidence", category: "evidence", guidance: "Upload an invoice, receipt, packing list, or another document showing the cargo source." },
       { shipment_id: data.id, title: "Transport agreement", category: "agreement", guidance: "Customer and assigned transporter sign after a quote is accepted." },
-      ...(journeyType === "regional_road" ? [{ shipment_id: data.id, title: "Border and customs documents", category: "authority", guidance: "Requirements depend on the corridor and cargo. Tujuane records evidence but does not issue customs release." }] : []),
+      ...(journeyType === "regional_road" ? [{ shipment_id: data.id, title: "Border and customs documents", category: "authority", guidance: "Requirements depend on the corridor and cargo. LogisLink records evidence but does not issue customs release." }] : []),
       ...(journeyType === "sea" || journeyType === "air" ? [{ shipment_id: data.id, title: "Carrier booking and release records", category: "carrier", guidance: "Upload records issued by the contracted carrier or authorised agent." }] : []),
       ...(journeyType === "obtaining_goods" ? [{ shipment_id: data.id, title: "Purchase authority and supplier invoice", category: "evidence", guidance: "Confirm who may purchase or collect the goods and the approved spending limit." }] : []),
     ];
@@ -328,7 +328,7 @@ function RequestTransport() {
                 <div className="rounded-lg bg-muted/50 p-3 text-xs">
                   <p className="font-semibold">Estimated charge: {formatTzs(suggested)}</p>
                   <ul className="mt-2 space-y-1 text-muted-foreground">{breakdown?.lines.map((line) => <li key={line.label} className="flex justify-between gap-3"><span>{line.label} · {line.detail}</span><span>{formatTzs(line.amount)}</span></li>)}</ul>
-                  <div className="mt-2 flex justify-between border-t pt-2"><span>Tujuane service fee ({Math.round((breakdown?.commission ?? 0) / (breakdown?.subtotal || 1) * 100)}%)</span><span>{formatTzs(breakdown?.commission)}</span></div>
+                  <div className="mt-2 flex justify-between border-t pt-2"><span>LogisLink service fee ({Math.round((breakdown?.commission ?? 0) / (breakdown?.subtotal || 1) * 100)}%)</span><span>{formatTzs(breakdown?.commission)}</span></div>
                   <div className="mt-1 flex justify-between"><span>Estimated transporter payout</span><span>{formatTzs(breakdown?.driverPayout)}</span></div>
                 </div>
               )}

@@ -16,10 +16,10 @@ import { ChangePassword } from "@/components/ChangePassword";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "Account — Tujuane" },
-      { name: "description", content: "Manage your Tujuane password, signature, profile, private documents and wallet." },
-      { property: "og:title", content: "Account — Tujuane" },
-      { property: "og:description", content: "Manage your Tujuane identity and payouts." },
+      { title: "Account — LogisLink" },
+      { name: "description", content: "Manage your LogisLink password, signature, profile, private documents and wallet." },
+      { property: "og:title", content: "Account — LogisLink" },
+      { property: "og:description", content: "Manage your LogisLink identity and payouts." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -194,7 +194,7 @@ function ProfilePage() {
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Documents are stored privately and reviewed by the Tujuane compliance team.
+              Documents are stored privately and reviewed by the LogisLink compliance team.
             </p>
           </section>
 

@@ -15,7 +15,7 @@ export async function downloadReceipt(input: ReceiptInput) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a5" });
   doc.setFontSize(16);
-  doc.text("TUJUANE — Payment receipt", 12, 16);
+  doc.text("LOGISLINK — Payment receipt", 12, 16);
   doc.setFontSize(9);
   const rows: [string, string][] = [
     ["Receipt no.", input.paymentId.slice(0, 8).toUpperCase()],
@@ -37,5 +37,5 @@ export async function downloadReceipt(input: ReceiptInput) {
     doc.setTextColor(180, 0, 0);
     doc.text("SIMULATION — no real money was transferred.", 12, y + 4);
   }
-  doc.save(`Tujuane-receipt-${input.reference}.pdf`);
+  doc.save(`LogisLink-receipt-${input.reference}.pdf`);
 }

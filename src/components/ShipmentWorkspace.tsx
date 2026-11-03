@@ -152,7 +152,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
     <div className="grid gap-6 lg:grid-cols-2">
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-base font-semibold"><FileCheck2 className="size-4" /> Journey requirements</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Tujuane guidance supports preparation. Only the issuing authority can grant an official permit or release.</p>
+        <p className="mt-1 text-xs text-muted-foreground">LogisLink guidance supports preparation. Only the issuing authority can grant an official permit or release.</p>
         <ul className="mt-4 space-y-3">
           {(requirements.data ?? []).map((item) => <li key={item.id} className="rounded-lg border p-3">
             <div className="flex items-start justify-between gap-3">
@@ -194,8 +194,8 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
 
     <section className="space-y-3">
       <h2 className="flex items-center gap-2 font-display text-base font-semibold"><ReceiptText className="size-4" /> Bill centre</h2>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">Transport charge payable to the assigned transporter through Tujuane</span><span className="font-display text-lg font-semibold">{formatTzs(price)}</span></div>
-      <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><ShieldAlert className="size-3.5" /> Payment status is kept separate from transport progress. Tujuane does not present an unconfirmed payment as paid.</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">Transport charge payable to the assigned transporter through LogisLink</span><span className="font-display text-lg font-semibold">{formatTzs(price)}</span></div>
+      <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><ShieldAlert className="size-3.5" /> Payment status is kept separate from transport progress. LogisLink does not present an unconfirmed payment as paid.</p>
     </section>
     </TabsContent>
     <TabsContent value="delivery" className="space-y-3 py-5"><h3 className="font-display font-semibold">{status === "delivered" ? "Delivery recorded" : "Delivery pending"}</h3><p className="text-sm text-muted-foreground">{status === "delivered" ? "Review the handover evidence and tracking timeline. Report any mismatch before treating goods as received." : "The transporter’s delivery scan and supporting evidence will appear in the same shipment timeline."}</p><Button variant="outline" onClick={() => document.getElementById("shipment-tracking")?.scrollIntoView({ behavior: "smooth" })}><Package className="size-4" /> View delivery evidence</Button></TabsContent>

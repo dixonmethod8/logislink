@@ -19,10 +19,10 @@ import { RouteCostSimulation } from "@/components/RouteCostSimulation";
 export const Route = createFileRoute("/_authenticated/jobs")({
   head: () => ({
     meta: [
-      { title: "Transport jobs — Tujuane" },
+      { title: "Transport jobs — LogisLink" },
       { name: "description", content: "Open loads near you, quotes and active trips for drivers." },
-      { property: "og:title", content: "Transport jobs — Tujuane" },
-      { property: "og:description", content: "Find loads and manage assigned journeys on Tujuane." },
+      { property: "og:title", content: "Transport jobs — LogisLink" },
+      { property: "og:description", content: "Find loads and manage assigned journeys on LogisLink." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -1,4 +1,4 @@
-# Tujuane roadmap
+# LogisLink roadmap
 
 - [x] Apply supplied fleet/shipment UI direction, references, repeat bookings, record downloads and local route-cost simulations
 - [x] Add tracking-aware customer AI shipment issue recommendations (English/Kiswahili)

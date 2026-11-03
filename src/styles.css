@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Tujuane design system.
+ * LogisLink design system.
  * Deep navy fleet palette with a warm Tanzanian amber accent.
  * All colours are semantic tokens in oklch — never hardcode colours in components.
  */

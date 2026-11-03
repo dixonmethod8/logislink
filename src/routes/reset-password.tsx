@@ -9,10 +9,10 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({ meta: [
-    { title: "Reset password — Tujuane" },
-    { name: "description", content: "Choose a new password for your Tujuane account." },
-    { property: "og:title", content: "Reset password — Tujuane" },
-    { property: "og:description", content: "Securely recover access to your Tujuane account." },
+    { title: "Reset password — LogisLink" },
+    { name: "description", content: "Choose a new password for your LogisLink account." },
+    { property: "og:title", content: "Reset password — LogisLink" },
+    { property: "og:description", content: "Securely recover access to your LogisLink account." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -48,7 +48,7 @@ function ResetPasswordPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Password updated. You can continue to Tujuane.");
+    toast.success("Password updated. You can continue to LogisLink.");
     navigate({ to: "/dashboard" });
   }
 

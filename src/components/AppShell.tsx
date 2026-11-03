@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <span className="grid size-9 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
           <Truck className="size-5" />
         </span>
-        <span className="font-display text-lg font-bold text-sidebar-foreground">Tujuane</span>
+        <span className="font-display text-lg font-bold text-sidebar-foreground">LogisLink</span>
       </Link>
       <NavLinks role={primaryRole} />
       <div className="mt-auto space-y-3">
@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {sidebar}
             </SheetContent>
           </Sheet>
-          <span className="font-display text-base font-bold">Tujuane</span>
+          <span className="font-display text-base font-bold">LogisLink</span>
           <span className="ml-auto"><NotificationBell /></span>
         </header>
         <div className="hidden items-center justify-between border-b bg-surface px-8 py-3 lg:flex"><span className="text-sm font-medium text-muted-foreground">Tanzania · {primaryRole === "customer" ? "Shipment workspace" : "Transport operations"}</span><div className="flex items-center gap-4"><NotificationBell /><Link to="/profile" aria-label="Account settings"><Avatar className="size-8"><AvatarFallback className="bg-primary text-primary-foreground text-xs">{initials}</AvatarFallback></Avatar></Link></div></div>

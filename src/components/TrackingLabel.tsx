@@ -37,7 +37,7 @@ export function TrackingLabel({ trackingCode, reference, pickup, dropoff, cargo,
     const canvas = document.createElement("canvas");
     JsBarcode(canvas, trackingCode, { format: "CODE128", displayValue: true, height: 60, margin: 4 });
     doc.setFontSize(9);
-    doc.text("TUJUANE — Master tracking", 6, 8);
+    doc.text("LOGISLINK — Master tracking", 6, 8);
     doc.setFontSize(16);
     doc.text(trackingCode, 6, 16);
     doc.setFontSize(8);
@@ -46,7 +46,7 @@ export function TrackingLabel({ trackingCode, reference, pickup, dropoff, cargo,
     if (qr) doc.addImage(qr, "PNG", 108, 4, 36, 36);
     const info = [`From: ${pickup}`, `To: ${dropoff}`, `Cargo: ${cargo}`, `Weight: ${weightKg ? `${weightKg} kg` : "As declared"}`];
     doc.text(doc.splitTextToSize(info.join("\n"), 135) as string[], 6, 60);
-    doc.save(`Tujuane-label-${trackingCode}.pdf`);
+    doc.save(`LogisLink-label-${trackingCode}.pdf`);
   }
 
   return (

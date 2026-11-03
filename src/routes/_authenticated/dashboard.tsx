@@ -13,10 +13,10 @@ import transportPhoto from "@/assets/tanzania-transport.jpg";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Overview — Tujuane" },
+      { title: "Overview — LogisLink" },
       { name: "description", content: "Track shipments, jobs, earnings and fleet activity." },
-      { property: "og:title", content: "Overview — Tujuane" },
-      { property: "og:description", content: "Your live logistics overview on Tujuane." },
+      { property: "og:title", content: "Overview — LogisLink" },
+      { property: "og:description", content: "Your live logistics overview on LogisLink." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

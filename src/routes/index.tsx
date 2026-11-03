@@ -14,13 +14,13 @@ import transportPhoto from "@/assets/tanzania-transport.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tujuane — Continuous Cargo Journeys Across Tanzania" },
+      { title: "LogisLink — Continuous Cargo Journeys Across Tanzania" },
       {
         name: "description",
         content:
-          "Tujuane connects Tanzanian customers with transporters through one shipment record, live tracking, handovers and recorded payments.",
+          "LogisLink connects Tanzanian customers with transporters through one shipment record, live tracking, handovers and recorded payments.",
       },
-      { property: "og:title", content: "Tujuane — Tanzania Logistics Marketplace" },
+      { property: "og:title", content: "LogisLink — Tanzania Logistics Marketplace" },
       {
         property: "og:description",
         content:
@@ -65,7 +65,7 @@ function Landing() {
             <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
               <Truck className="size-5" />
             </span>
-            <span className="font-display text-lg font-bold">Tujuane</span>
+            <span className="font-display text-lg font-bold">LogisLink</span>
           </span>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost">
@@ -88,7 +88,7 @@ function Landing() {
               <BadgeCheck className="size-3.5 text-accent" /> Tanzania · Continuous cargo journeys
             </span>
             <h1 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl">
-              Tujuane
+              LogisLink
             </h1>
             <p className="mt-4 max-w-md text-lg text-sidebar-foreground">
               Your shipment, from preparation to delivery. Compare transporter quotes, keep your documents together, and follow every handover.
@@ -130,7 +130,7 @@ function Landing() {
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="font-display text-3xl font-bold">How a delivery runs</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Every step stays inside one Tujuane shipment record — one code, one timeline, every handover.
+          Every step stays inside one LogisLink shipment record — one code, one timeline, every handover.
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, index) => (
@@ -181,7 +181,7 @@ function Landing() {
       </section>
 
       <footer className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span>© {new Date().getFullYear()} Tujuane Tanzania</span>
+        <span>© {new Date().getFullYear()} LogisLink Tanzania</span>
         <span>Dar es Salaam · Arusha · Mwanza · Dodoma · Mbeya</span>
       </footer>
     </div>
