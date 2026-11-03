@@ -1,4 +1,4 @@
-/** SMS delivery for Tujuane alerts. Beem Africa is used when credentials are configured. */
+/** SMS delivery for LogisLink alerts. Beem Africa is used when credentials are configured. */
 
 export type SmsResult = { ok: boolean; error?: string };
 

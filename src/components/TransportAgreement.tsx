@@ -87,7 +87,7 @@ export function TransportAgreement({ shipmentId }: { shipmentId: string }) {
       };
       block("CUSTOMER", contract.customer_name, contract.customer_signed_at, sigs.customer, 15);
       block("TRANSPORTER", contract.transporter_name, contract.transporter_signed_at, sigs.transporter, 110);
-      doc.save(`Tujuane-agreement-${contract.reference}.pdf`);
+      doc.save(`LogisLink-agreement-${contract.reference}.pdf`);
     } catch (error) {
       toast.error((error as Error).message);
     } finally {

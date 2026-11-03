@@ -25,10 +25,10 @@ import { RouteCostSimulation } from "@/components/RouteCostSimulation";
 export const Route = createFileRoute("/_authenticated/fleet")({
   head: () => ({
     meta: [
-      { title: "Fleet & drivers — Tujuane" },
+      { title: "Fleet & drivers — LogisLink" },
       { name: "description", content: "Register vehicles, manage drivers and track verification." },
-      { property: "og:title", content: "Fleet management — Tujuane" },
-      { property: "og:description", content: "Manage your transport company fleet on Tujuane." },
+      { property: "og:title", content: "Fleet management — LogisLink" },
+      { property: "og:description", content: "Manage your transport company fleet on LogisLink." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

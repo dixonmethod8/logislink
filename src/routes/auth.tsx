@@ -22,16 +22,16 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in — Tujuane" },
+      { title: "Sign in — LogisLink" },
       {
         name: "description",
         content:
-          "Create a Tujuane account as a customer, driver or transport company and start moving cargo across Tanzania.",
+          "Create a LogisLink account as a customer, driver or transport company and start moving cargo across Tanzania.",
       },
-      { property: "og:title", content: "Sign in — Tujuane" },
+      { property: "og:title", content: "Sign in — LogisLink" },
       {
         property: "og:description",
-        content: "Access your Tujuane shipments, jobs and fleet workspace.",
+        content: "Access your LogisLink shipments, jobs and fleet workspace.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -117,7 +117,7 @@ function AuthPage() {
       setTab("signin");
       return;
     }
-    toast.success("Account created. Welcome to Tujuane!");
+    toast.success("Account created. Welcome to LogisLink!");
     navigate({ to: "/dashboard" });
   }
 
@@ -206,7 +206,7 @@ function AuthPage() {
           <span className="grid size-9 place-items-center rounded-lg bg-primary-foreground/15">
             <Truck className="size-5" />
           </span>
-          <span className="font-display text-lg font-bold">Tujuane</span>
+          <span className="font-display text-lg font-bold">LogisLink</span>
         </Link>
         <div>
           <h1 className="max-w-md font-display text-4xl font-bold leading-tight">

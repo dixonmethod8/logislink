@@ -28,10 +28,10 @@ export function ShipmentIssueHelp({ shipmentId }: { shipmentId: string }) {
   async function download() {
     if (!advice) return;
     const { jsPDF } = await import("jspdf"); const pdf = new jsPDF();
-    const lines = pdf.splitTextToSize(`TUJUANE — AI ISSUE GUIDANCE\n${advice.status} · ${advice.checkedAt}\nAdvisory only — not an official decision or submitted support case.\n\n${advice.text}`, 175);
+    const lines = pdf.splitTextToSize(`LOGISLINK — AI ISSUE GUIDANCE\n${advice.status} · ${advice.checkedAt}\nAdvisory only — not an official decision or submitted support case.\n\n${advice.text}`, 175);
     let y = 18;
     for (const line of lines) { if (y > 280) { pdf.addPage(); y = 18; } pdf.text(line, 17, y); y += 6; }
-    pdf.save("tujuane-issue-guidance.pdf");
+    pdf.save("logislink-issue-guidance.pdf");
   }
   return <section className="border-t py-6" id="shipment-support">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Compass className="size-5 text-primary" /> Shipment issue guidance</h2><span className="text-xs text-muted-foreground">AI-assisted · advisory only</span></div>

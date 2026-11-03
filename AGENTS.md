@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep one protected shipment aggregate for journey, legs, scans, tracking, contracts, payments, requirements, and documents because Tujuane promises one continuous shipment record.
+- Keep one protected shipment aggregate for journey, legs, scans, tracking, contracts, payments, requirements, and documents because LogisLink promises one continuous shipment record.
 - Shipment issue guidance is a one-shot authenticated server function, not a chat; read fresh caller-scoped shipment facts and never mutate records through AI because recommendations are advisory.
 - Password changes validate on both sides and use an isolated current-password reauthentication client before updating the same identity because a signed-in session alone is not sufficient.
 - Store external references under existing private shipment documents and copy only reusable fields for repeats because references, approvals and payments belong to a single journey.

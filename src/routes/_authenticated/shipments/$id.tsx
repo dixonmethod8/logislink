@@ -33,9 +33,9 @@ import transportPhoto from "@/assets/tanzania-transport.jpg";
 export const Route = createFileRoute("/_authenticated/shipments/$id")({
   head: () => ({
     meta: [
-      { title: "Shipment tracking — Tujuane" },
+      { title: "Shipment tracking — LogisLink" },
       { name: "description", content: "Live map tracking, quotes and payment for your shipment." },
-      { property: "og:title", content: "Shipment tracking — Tujuane" },
+      { property: "og:title", content: "Shipment tracking — LogisLink" },
       { property: "og:description", content: "Follow your cargo in real time across Tanzania." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

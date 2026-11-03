@@ -1,14 +1,14 @@
-# Tujuane unified logistics update
+# LogisLink unified logistics update
 
 ## Goal
-Rename the product to **Tujuane** and turn the uploaded proposal into a coherent, working shipment experience. Keep the interface professional and focused rather than exposing every proposed capability at once.
+Rename the product to **LogisLink** and turn the uploaded proposal into a coherent, working shipment experience. Keep the interface professional and focused rather than exposing every proposed capability at once.
 
 ## What I’ll build
 
 ### 1. Complete and stabilize the current shipment flow
 - Add the missing scan screen so the app builds again.
 - Connect the existing consignment label, two-party transport agreement, relay legs, handover scans, continuous timeline, and alerts bell to the shipment workspace.
-- Keep one Tujuane tracking code across all transporters and transport legs.
+- Keep one LogisLink tracking code across all transporters and transport legs.
 
 ### 2. Make route selection and pricing useful
 - Repair pickup and destination suggestions and show clear errors when the maps service is unavailable.
@@ -28,7 +28,7 @@ Rename the product to **Tujuane** and turn the uploaded proposal into a coherent
 - Preserve the current private-file and role protections; external government and carrier connections remain labelled as pending partnership access.
 
 ### 5. Access, wording, and branding
-- Rename all user-facing LogisLink branding, alerts, labels, contracts, SMS text, and page metadata to **Tujuane**.
+- Rename all user-facing LogisLink branding, alerts, labels, contracts, SMS text, and page metadata to **LogisLink**.
 - Add a working forgot-password request and password-update screen.
 - Add English/Kiswahili wording for the key customer journey where practical in the current web app.
 - Keep the existing restrained Tanzanian professional visual direction.
@@ -37,4 +37,4 @@ Rename the product to **Tujuane** and turn the uploaded proposal into a coherent
 - Continue using one protected shipment record with transport legs, scans, tracking events, contracts, payments, and notifications.
 - Add only the minimum database fields/tables needed for journey type, workflow states, requirements, documents, and external references, with row-level access rules and tests for critical permissions.
 - Government verification, customs submission, transactional email, and live SMS remain adapter-ready but will not be represented as active until access agreements, a verified sender domain, and provider credentials exist.
-- Update every content page’s title and social metadata for Tujuane, then verify sign-in, password reset, route picking, request creation, tracking, scanning, signing, payments display, and mobile/desktop layouts.
+- Update every content page’s title and social metadata for LogisLink, then verify sign-in, password reset, route picking, request creation, tracking, scanning, signing, payments display, and mobile/desktop layouts.

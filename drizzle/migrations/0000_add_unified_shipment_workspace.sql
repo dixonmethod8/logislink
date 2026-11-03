@@ -12,7 +12,7 @@ CREATE TABLE public.shipment_requirements (
   category text NOT NULL DEFAULT 'document',
   status text NOT NULL DEFAULT 'needed',
   guidance text,
-  source_label text NOT NULL DEFAULT 'Tujuane guidance',
+  source_label text NOT NULL DEFAULT 'LogisLink guidance',
   reviewed_by uuid,
   reviewed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),

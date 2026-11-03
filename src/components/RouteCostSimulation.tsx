@@ -18,12 +18,12 @@ export function RouteCostSimulation({ distanceKm = 0 }: { distanceKm?: number })
   async function download() {
     if (!result) return;
     const { jsPDF } = await import("jspdf"); const pdf = new jsPDF();
-    pdf.text("TUJUANE — ROUTE COST SIMULATION", 18, 20);
+    pdf.text("LOGISLINK — ROUTE COST SIMULATION", 18, 20);
     pdf.text("Estimate only. Not a quote, payment or guaranteed saving.", 18, 32);
     let y = 50;
     for (const [key, label] of fields) { pdf.text(`${label}: ${values[key]}`, 18, y); y += 10; }
     pdf.text(`Estimated total: TZS ${result.total.toLocaleString()}`, 18, y + 10);
-    pdf.save("tujuane-route-cost-estimate.pdf");
+    pdf.save("logislink-route-cost-estimate.pdf");
   }
   return <section className="border-t py-6"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Calculator className="size-5 text-primary" /> Route cost simulation</h2><span className="text-xs text-warning-foreground">Estimate only</span></div>
     <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key, label]) => <div key={key} className="space-y-2"><Label htmlFor={`cost-${key}`}>{label}</Label><Input id={`cost-${key}`} type="number" min={0} value={values[key]} onChange={(e) => setValues((v) => ({ ...v, [key]: Number(e.target.value) }))} /></div>)}</div>

@@ -15,15 +15,15 @@ function buildTerms(input: {
 }) {
   const money = `TZS ${Math.round(input.priceTzs).toLocaleString("en-US")}`;
   return [
-    `TUJUANE — TRANSPORT AGREEMENT (${input.reference})`,
+    `LOGISLINK — TRANSPORT AGREEMENT (${input.reference})`,
     "",
-    "1. PARTIES. This agreement is between the Consignor (the customer named below) and the Carrier (the transporter named below). Tujuane operates the platform that introduces the parties and records payment; Tujuane is not the carrier of the goods.",
+    "1. PARTIES. This agreement is between the Consignor (the customer named below) and the Carrier (the transporter named below). LogisLink operates the platform that introduces the parties and records payment; LogisLink is not the carrier of the goods.",
     "",
     `2. CONSIGNMENT. Cargo: ${input.cargo}. Declared weight: ${input.weightKg ? `${input.weightKg} kg` : "as declared at loading"}. Vehicle class: ${input.vehicle ?? "as agreed"}.`,
     "",
     `3. ROUTE. Collection at ${input.pickup} and delivery at ${input.dropoff}. Planned distance: ${input.distanceKm ? `${input.distanceKm} km` : "as measured on the platform"}.${(input.distanceKm ?? 0) >= LONG_DISTANCE_KM ? " This is a long-distance haul and both parties confirm the vehicle, driver licence and insurance are valid for inter-regional transport." : ""}`,
     "",
-    `4. FREIGHT CHARGE. The agreed transport charge is ${money}, payable through the Tujuane platform. Payment status is recorded separately from delivery progress. Tujuane retains a 12% service commission from the freight charge.`,
+    `4. FREIGHT CHARGE. The agreed transport charge is ${money}, payable through the LogisLink platform. Payment status is recorded separately from delivery progress. LogisLink retains a 12% service commission from the freight charge.`,
     "",
     "5. CARRIER OBLIGATIONS. The Carrier shall: (a) present a roadworthy, licensed and insured vehicle; (b) load, secure and transport the consignment with reasonable care; (c) keep the platform tracking active for the full journey; (d) deliver within the agreed window, notifying the Consignor of any delay; and (e) comply with Tanzanian road transport, weight and customs regulations, including any TRA or SUMATRA/LATRA requirements applicable to the cargo.",
     "",
@@ -35,7 +35,7 @@ function buildTerms(input: {
     "",
     "9. PROOF OF DELIVERY. Delivery is evidenced by the delivery status recorded on the platform together with the tracking log and any delivery note or photograph uploaded by the Carrier.",
     "",
-    "10. DISPUTES & LAW. This agreement is governed by the laws of the United Republic of Tanzania. The parties shall first attempt resolution through Tujuane support; failing that, disputes shall be settled by the courts of Tanzania.",
+    "10. DISPUTES & LAW. This agreement is governed by the laws of the United Republic of Tanzania. The parties shall first attempt resolution through LogisLink support; failing that, disputes shall be settled by the courts of Tanzania.",
     "",
     "11. ELECTRONIC SIGNATURE. The parties agree that typing their full name below constitutes a valid electronic signature under the Electronic Transactions Act, 2015.",
   ].join("\n");
