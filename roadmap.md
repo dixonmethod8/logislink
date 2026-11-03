@@ -4,6 +4,7 @@
 - [x] Add tracking-aware customer AI shipment issue recommendations (English/Kiswahili)
 - [x] Add Account password change with reauthentication and validation
 - [x] Verify customer AI guidance, references, PDF record download, repeat form, password rejection and desktop/phone layout; 8 focused tests passed
+- [ ] Add accountable shipment document review, correction reasons and downloadable review outcomes; verify with a signed-in account
 - [ ] Complete live-map and transporter-account checks (blocked: localhost not authorized by Maps; no transporter session selected)
 - [ ] Verify successful password update with a disposable email/password account (blocked: no disposable confirmed test account)
 - [ ] Authorized carrier, government, insurance, device tracking and live settlement integrations (blocked: approved partners and credentials)
