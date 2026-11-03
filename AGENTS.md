@@ -14,3 +14,4 @@
 - Password changes validate on both sides and use an isolated current-password reauthentication client before updating the same identity because a signed-in session alone is not sufficient.
 - Store external references under existing private shipment documents and copy only reusable fields for repeats because references, approvals and payments belong to a single journey.
 - Keep route-cost simulations local and assumption-driven because estimates are not accepted quotes, payouts or guaranteed savings.
+- Record shipment evidence reviews through the authenticated database review function, never client updates; preserve reviewer, timestamp and immutable outcomes because review accountability must not imply official approval.

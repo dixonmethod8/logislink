@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Uploaders can delete documents" ON public.shipment_documents;
+CREATE POLICY "Uploaders can delete unreviewed documents" ON public.shipment_documents FOR DELETE TO authenticated USING (uploaded_by = auth.uid() AND reviewed_at IS NULL);

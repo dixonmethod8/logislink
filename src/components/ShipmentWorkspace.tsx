@@ -15,6 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShipmentReferences } from "@/components/ShipmentReferences";
 import { downloadShipmentRecord } from "@/lib/shipment-export";
 import { Package, Truck } from "lucide-react";
+import { DocumentReview } from "@/components/DocumentReview";
+import { canReviewDocument } from "@/lib/document-review-validation";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Props = {
   shipmentId: string;
@@ -39,7 +42,7 @@ const JOURNEY_LABELS: Record<string, string> = {
 };
 
 export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid, isCustomer, reference, trackingCode, pickup, dropoff, cargo }: Props) {
-  const { user } = useAccount();
+  const { user, isAdmin } = useAccount();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [documentType, setDocumentType] = useState("supporting_evidence");
@@ -52,6 +55,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
       if (error) throw error;
       return data;
     },
+    refetchInterval: 15000,
   });
 
   const documents = useQuery({
@@ -61,6 +65,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
       if (error) throw error;
       return data;
     },
+    refetchInterval: 15000,
   });
 
   const markRequirement = useMutation({
@@ -97,6 +102,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
     });
     setUploading(false);
     if (error) {
+      await supabase.storage.from("cargo-photos").remove([filePath]);
       toast.error(error.message);
       return;
     }
@@ -117,7 +123,9 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
 
   const needed = (requirements.data ?? []).filter((item) => item.status === "needed").length;
   const documentsKnown = !requirements.isPending && !requirements.error && (requirements.data?.length ?? 0) > 0;
-  const nextAction = status === "draft" ? "Complete and publish your shipment request" : status === "requested" || status === "quoted" ? "Compare transporter quotes" : status === "assigned" && !paid ? "Pay and sign the transport agreement" : !documentsKnown ? "Review the shipment requirements" : needed > 0 ? "Provide the remaining journey evidence" : status === "delivered" ? "Journey complete" : "Follow the live journey and handovers";
+  const corrections = (documents.data ?? []).filter((item) => item.status === "needs_correction").length;
+  const pendingReviews = (documents.data ?? []).filter((item) => item.file_path && !item.reviewed_at).length;
+  const nextAction = corrections ? "Upload corrected evidence for the document review" : status === "draft" ? "Complete and publish your shipment request" : status === "requested" || status === "quoted" ? "Compare transporter quotes" : status === "assigned" && !paid ? "Pay and sign the transport agreement" : !documentsKnown ? "Review the shipment requirements" : needed > 0 ? "Provide the remaining journey evidence" : pendingReviews ? "Review the uploaded shipment evidence" : status === "delivered" ? "Journey complete" : "Follow the live journey and handovers";
 
   return <section className="space-y-4">
     <div className="surface-panel p-5">
@@ -129,7 +137,7 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <State label="Transport" value={status.replaceAll("_", " ")} done={status === "delivered"} />
-          <State label="Documents" value={!documentsKnown ? "review needed" : needed ? `${needed} needed` : "provided"} done={documentsKnown && needed === 0} />
+          <State label="Documents" value={corrections ? `${corrections} corrections` : !documentsKnown ? "review needed" : needed ? `${needed} needed` : pendingReviews ? `${pendingReviews} to review` : "provided"} done={documentsKnown && needed === 0 && corrections === 0 && pendingReviews === 0} />
           <State label="Payment" value={paid ? "confirmed" : "not confirmed"} done={paid} />
           <State label="Delivery" value={status === "delivered" ? "confirmed" : "pending"} done={status === "delivered"} />
         </div>
@@ -139,7 +147,8 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
     <Tabs defaultValue="documents">
       <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4"><TabsTrigger value="documents" className="gap-2 py-3"><FileCheck2 className="size-4" /> Documents</TabsTrigger><TabsTrigger value="transport" className="gap-2 py-3"><Truck className="size-4" /> Transport</TabsTrigger><TabsTrigger value="bills" className="gap-2 py-3"><ReceiptText className="size-4" /> Bills</TabsTrigger><TabsTrigger value="delivery" className="gap-2 py-3"><Package className="size-4" /> Delivery</TabsTrigger></TabsList>
       <TabsContent value="documents" className="space-y-5 pt-4">
-      <div className="flex justify-end"><Button variant="outline" size="sm" onClick={() => void downloadShipmentRecord({ reference, trackingCode, status, pickup, dropoff, cargo, requirements: requirements.data ?? [], documents: documents.data ?? [] })}><Download className="size-4" /> Download shipment record</Button></div>
+      <div className="flex justify-end"><Button variant="outline" size="sm" disabled={requirements.isPending || documents.isPending || Boolean(requirements.error || documents.error)} onClick={() => void downloadShipmentRecord({ reference, trackingCode, status, pickup, dropoff, cargo, requirements: requirements.data ?? [], documents: documents.data ?? [] })}><Download className="size-4" /> Download shipment record</Button></div>
+      {(requirements.error || documents.error) && <p role="alert" className="text-sm text-destructive">Could not load the shipment evidence. Please try again.</p>}
     <div className="grid gap-6 lg:grid-cols-2">
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 font-display text-base font-semibold"><FileCheck2 className="size-4" /> Journey requirements</h2>
@@ -163,12 +172,17 @@ export function ShipmentWorkspace({ shipmentId, status, journeyType, price, paid
         <p className="mt-1 text-xs text-muted-foreground">Uploads are evidence for review, not official permits or government verification.</p>
         <div className="mt-4 grid gap-3">
           <div className="space-y-1.5"><Label htmlFor="doc-title">Document name</Label><Input id="doc-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Invoice, delivery note, permit copy…" /></div>
-          <div className="space-y-1.5"><Label htmlFor="doc-type">Type</Label><Input id="doc-type" value={documentType} onChange={(event) => setDocumentType(event.target.value)} /></div>
+          <div className="space-y-1.5"><Label htmlFor="doc-type">Type</Label><Select value={documentType} onValueChange={setDocumentType}><SelectTrigger id="doc-type"><SelectValue /></SelectTrigger><SelectContent>{([["supporting_evidence", "Supporting evidence"], ["invoice", "Invoice / ownership evidence"], ["permit_copy", "Permit copy"], ["customs_record", "Customs / release evidence"], ["delivery_note", "Delivery evidence"], ["driver_vehicle", "Driver / vehicle evidence"]] as const).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
           <Input type="file" accept="image/*,application/pdf" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); }} />
           {uploading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Uploading privately…</p>}
         </div>
         <ul className="mt-4 divide-y text-sm">
-          {(documents.data ?? []).map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="min-w-0 break-words">{item.title}{item.external_reference && <span className="block text-xs text-muted-foreground">{item.document_type.replaceAll("_", " ")} · {item.external_reference}</span>}</span><span className="flex items-center gap-2"><Badge variant="outline">{item.external_reference ? "Unverified reference" : item.official_source ? "Official source" : "Uploaded evidence"}</Badge>{item.file_path && <Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} onClick={() => item.file_path && void downloadDoc(item.file_path)}><Download className="size-4" /></Button>}</span></li>)}
+          {(documents.data ?? []).map((item) => <li key={item.id} className="space-y-2 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3"><span className="min-w-0 break-words">{item.title}<span className="block text-xs text-muted-foreground">{item.document_type.replaceAll("_", " ")}{item.external_reference && ` · ${item.external_reference}`}</span></span><span className="flex flex-wrap items-center gap-2"><Badge variant="outline">{item.status === "needs_correction" ? "Needs correction" : item.status === "reviewed" ? "Evidence reviewed" : item.external_reference ? "Unverified reference" : "Awaiting review"}</Badge>{item.file_path && <Button size="sm" variant="ghost" aria-label={`Download ${item.title}`} onClick={() => item.file_path && void downloadDoc(item.file_path)}><Download className="size-4" /></Button>}</span></div>
+            {item.reviewed_at && <div className="space-y-1 text-xs text-muted-foreground"><p className="break-words">{item.review_note}</p><p>Reviewed {new Date(item.reviewed_at).toLocaleString("en-GB")} · {item.reviewed_by === user?.id ? "You" : "Another authorized reviewer"}</p></div>}
+            {item.status === "needs_correction" && item.uploaded_by === user?.id && <p className="text-xs text-destructive">Upload a corrected copy as a new document; the previous review stays on record.</p>}
+            {item.file_path && !item.reviewed_at && user && canReviewDocument(true, isAdmin, item.uploaded_by, user.id) && <DocumentReview documentId={item.id} shipmentId={shipmentId} />}
+          </li>)}
           {(documents.data?.length ?? 0) === 0 && <li className="py-3 text-muted-foreground">No documents uploaded yet.</li>}
         </ul>
       </section>

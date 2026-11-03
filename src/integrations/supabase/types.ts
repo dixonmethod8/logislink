@@ -523,6 +523,8 @@ export type Database = {
           id: string
           official_source: boolean
           review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           shipment_id: string
           status: string
           title: string
@@ -537,6 +539,8 @@ export type Database = {
           id?: string
           official_source?: boolean
           review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           shipment_id: string
           status?: string
           title: string
@@ -551,6 +555,8 @@ export type Database = {
           id?: string
           official_source?: boolean
           review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           shipment_id?: string
           status?: string
           title?: string
@@ -1026,6 +1032,10 @@ export type Database = {
           _title: string
           _user_id: string
         }
+        Returns: undefined
+      }
+      review_shipment_document: {
+        Args: { _decision: string; _document_id: string; _note: string }
         Returns: undefined
       }
     }

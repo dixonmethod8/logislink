@@ -4,10 +4,16 @@
 - [x] Add tracking-aware customer AI shipment issue recommendations (English/Kiswahili)
 - [x] Add Account password change with reauthentication and validation
 - [x] Verify customer AI guidance, references, PDF record download, repeat form, password rejection and desktop/phone layout; 8 focused tests passed
+- [x] Add accountable shipment document review, correction reasons and downloadable review outcomes; 12 focused tests passed and authenticated unauthorized actions rejected
+- [ ] Verify document upload → other-party review → shared result → PDF download (blocked: requesting account has no shipments or saved signature; no other-party account selected)
 - [ ] Complete live-map and transporter-account checks (blocked: localhost not authorized by Maps; no transporter session selected)
 - [ ] Verify successful password update with a disposable email/password account (blocked: no disposable confirmed test account)
 - [ ] Authorized carrier, government, insurance, device tracking and live settlement integrations (blocked: approved partners and credentials)
-- [ ] Remaining advanced document features not implemented in this pass: delegated professionals, malware/OCR pipeline, controlled returns/refunds, intermodal capacity reservations and accounting reconciliation
+- [ ] Delegated professional access (blocked: delegation scope and responsible roles need defining)
+- [ ] Malware/OCR pipeline (blocked: scanner service and retention policy need selecting)
+- [ ] Controlled returns/refunds (blocked: return and refund approval rules need defining)
+- [ ] Intermodal capacity reservations (blocked: carrier capacity access and booking partners)
+- [ ] Accounting reconciliation (blocked: settlement provider and accounting source)
 
 - [x] Alerts: in-app notifications on quote accepted, payment confirmed, pickup, in transit, delivered
 - [x] Alert delivery: SMS queue + dispatcher endpoint (needs SMS provider credentials)
