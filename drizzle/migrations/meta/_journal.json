@@ -43,6 +43,13 @@
       "when": 1793680706575,
       "tag": "0005_shipment_document_review",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793680831987,
+      "tag": "0006_preserve_reviewed_shipment_evidence",
+      "breakpoints": true
     }
   ]
 }
